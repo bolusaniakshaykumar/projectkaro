@@ -293,9 +293,9 @@ export default function HowToChooseWebsiteCompanyHyderabadPage() {
               </Link>
             </li>
             <li className={extras.relatedItem}>
-              <Link href="/blogs/wordpress-website-cost-india" className={extras.relatedLink}>
-                WordPress Website Cost in India (2026)
-                <small>Real prices for DIY, freelancer and studio builds, plus the yearly costs nobody mentions.</small>
+              <Link href="/blogs/website-development-near-me-hyderabad" className={extras.relatedLink}>
+                Website development near me
+                <small>What to check before hiring a website developer in Hyderabad.</small>
               </Link>
             </li>
             <li className={extras.relatedItem}>

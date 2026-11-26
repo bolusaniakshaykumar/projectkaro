@@ -233,9 +233,9 @@ export default function DentalClinicWebsiteChecklistPage() {
               </Link>
             </li>
             <li className={extras.relatedItem}>
-              <Link href="/blogs/website-before-google-ads" className={extras.relatedLink}>
-                7 things your business website should have before running Google Ads
-                <small>The essentials to fix before you spend a rupee on ads.</small>
+              <Link href="/blogs/website-for-doctors-india" className={extras.relatedLink}>
+                What a doctor’s website needs
+                <small>A practical guide for clinics: trust, booking, privacy and the rules.</small>
               </Link>
             </li>
           </ul>
