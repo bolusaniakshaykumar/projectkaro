@@ -57,7 +57,7 @@ const SECTIONS = [
     body: [
       "We use a small number of third-party services to run this website, and your data passes through them only as needed for their function:",
       "Google Analytics: measures anonymous page views and site usage so we can see which pages people find useful. It sets its own cookies; you can opt out at any time with Google's opt-out add-on or your browser's cookie settings.",
-      "Vercel: hosts this website and provides privacy-friendly traffic analytics.",
+      "Cloudflare: hosts this website and protects it from abuse.",
       "Zoho Mail: our business inbox where quote-form submissions arrive.",
       "WhatsApp (Meta): if you message us there, your conversation is handled under WhatsApp's own privacy policy in addition to ours.",
       "We do not share your data with any other third party, and never for advertising.",
