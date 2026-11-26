@@ -8,7 +8,7 @@
 	"vars": {
 		"ZOHO_SMTP_HOST": "smtp.zoho.in",
 		"ZOHO_SMTP_PORT": "465",
-		"ZOHO_SMTP_USER": "contact@projectkaro.com",
+		"ZOHO_SMTP_USER": "no-reply@projectkaro.com",
 		"SUBMISSION_EMAIL_RECIPIENTS": "contact@projectkaro.com,akshay@projectkaro.com"
 	},
 	"keep_vars": true,
