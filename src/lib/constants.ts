@@ -7,7 +7,7 @@ export const SITE_CONFIG = {
   description:
     'ProjectKaro is a Hyderabad web design company building websites, apps, and AI solutions for businesses. Scoped in writing, quoted within 24 hours. Get a free quote.',
   url: 'https://projectkaro.com',
-  ogImage: '/og-image.png',
+  ogImage: '/og-image.png?v=20261127',
   locale: 'en_IN',
   twitterHandle: '@projectkaro',
 } as const;

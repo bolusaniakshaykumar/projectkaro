@@ -3,7 +3,7 @@ import { BRAND_KEYWORDS, CONTACT_INFO, SERVICE_TYPES, SITE_CONFIG } from "./cons
 import type { FaqItem } from "./faq-data";
 
 const OG_IMAGE = {
-  url: "/og-image.png",
+  url: "/og-image.png?v=20261127",
   width: 1200,
   height: 630,
   alt: `${SITE_CONFIG.name} (${SITE_CONFIG.alternateName}) , Web Development & Student Project Solutions`,
@@ -91,7 +91,7 @@ export function organizationSchema() {
     disambiguatingDescription: `${SITE_CONFIG.name} and ${SITE_CONFIG.alternateName} refer to the same web development and student project studio at ${SITE_CONFIG.url}.`,
     url: SITE_CONFIG.url,
     logo: absoluteUrl("/logo.png"),
-    image: absoluteUrl("/og-image.png"),
+    image: absoluteUrl("/og-image.png?v=20261127"),
     description: SITE_CONFIG.description,
     email: CONTACT_INFO.email,
     telephone: CONTACT_INFO.phone,
