@@ -1,0 +1,103 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import BlogArticle from "@/components/BlogArticle/BlogArticle";
+import JsonLd from "@/components/JsonLd";
+import { getResource, RESOURCES } from "@/lib/resources";
+import {
+  absoluteUrl,
+  breadcrumbSchema,
+  createPageMetadata,
+  webPageSchema,
+} from "@/lib/seo";
+
+const SECTION = { label: "Resources", href: "/resources", eyebrow: "ProjectKaro Resources" };
+
+export function generateStaticParams() {
+  return RESOURCES.map((r) => ({ slug: r.slug }));
+}
+
+export function generateMetadata({ params }: { params: { slug: string } }) {
+  const r = getResource(params.slug);
+  if (!r) return {};
+  return createPageMetadata({
+    title: r.title,
+    description: r.description,
+    path: `/resources/${r.slug}`,
+    keywords: [r.title.toLowerCase(), "free resource", r.audience.toLowerCase(), "Hyderabad"],
+  });
+}
+
+export default function ResourcePage({ params }: { params: { slug: string } }) {
+  const r = getResource(params.slug);
+  if (!r) notFound();
+
+  const path = `/resources/${r.slug}`;
+  const articleSchema = {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    headline: r.title,
+    description: r.description,
+    author: { "@type": "Organization", name: "ProjectKaro" },
+    publisher: {
+      "@type": "Organization",
+      name: "ProjectKaro",
+      url: absoluteUrl("/"),
+      logo: { "@type": "ImageObject", url: absoluteUrl("/logo.png") },
+    },
+    datePublished: r.datePublished,
+    mainEntityOfPage: { "@type": "WebPage", "@id": absoluteUrl(path) },
+  };
+  const ctaText =
+    r.audience === "Students"
+      ? "Need help understanding your project, writing the documentation, or preparing for the viva?"
+      : "Want help getting your business found online?";
+
+  return (
+    <>
+      <JsonLd
+        data={[
+          webPageSchema({ path, title: r.title, description: r.description }),
+          breadcrumbSchema([
+            { name: "Home", path: "/" },
+            { name: "Resources", path: "/resources" },
+            { name: r.title, path },
+          ]),
+          articleSchema,
+        ]}
+      />
+      <main>
+        <BlogArticle title={r.title} date={r.dateLabel} dateTime={r.datePublished} section={SECTION}>
+          <p>{r.intro}</p>
+          {r.sections.map((s) => (
+            <section key={s.heading}>
+              <h2>{s.heading}</h2>
+              {s.intro ? <p>{s.intro}</p> : null}
+              {s.items?.map((it, i) =>
+                it.title ? (
+                  <div key={i}>
+                    <h3>{it.title}</h3>
+                    <p>{it.text}</p>
+                  </div>
+                ) : (
+                  <ul key={i}>
+                    <li>{it.text}</li>
+                  </ul>
+                ),
+              )}
+            </section>
+          ))}
+          <p>{r.closing}</p>
+          <p>
+            {ctaText}{" "}
+            <Link href={`/start-a-project?utm_source=website&utm_medium=resource&utm_campaign=${r.slug}`}>
+              Tell us what you need.
+            </Link>
+          </p>
+          <p>
+            <Link href="/resources">More free resources</Link>
+          </p>
+        </BlogArticle>
+      </main>
+    </>
+  );
+}

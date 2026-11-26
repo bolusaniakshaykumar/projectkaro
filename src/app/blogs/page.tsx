@@ -10,6 +10,38 @@ import styles from "./page.module.css";
 
 const POSTS = [
   {
+    slug: "website-development-near-me-hyderabad",
+    title: "Website development near me: how to choose a local developer in Hyderabad",
+    date: "27 November 2026",
+    dateTime: "2026-11-27",
+    excerpt:
+      "Local or remote, studio or freelancer: what to check before you hire someone to build your business website in Hyderabad, and the questions that separate good from risky.",
+  },
+  {
+    slug: "website-for-doctors-india",
+    title: "What a doctor's website needs: a practical guide for clinics in India",
+    date: "27 November 2026",
+    dateTime: "2026-11-27",
+    excerpt:
+      "Specialisation, treatments, timings, map, booking, and trust: what patients look for on a clinic website, plus privacy and medical advertising points to handle with care.",
+  },
+  {
+    slug: "full-stack-development-company-india",
+    title: "Full stack development company in India: what it means and how to choose one",
+    date: "27 November 2026",
+    dateTime: "2026-11-27",
+    excerpt:
+      "Front end, back end, database, and deployment: what full stack really covers, when a simple website is enough, and how to check a company before you sign.",
+  },
+  {
+    slug: "what-is-projectkaro",
+    title: "ProjectKaro: what we build and who we help in Hyderabad",
+    date: "27 November 2026",
+    dateTime: "2026-11-27",
+    excerpt:
+      "Who ProjectKaro is, what we build for business owners and for students, and how to talk to us.",
+  },
+  {
     slug: "wordpress-website-cost-india",
     title: "How much does a WordPress website cost in India?",
     date: "20 October 2026",

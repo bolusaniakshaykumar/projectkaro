@@ -7,9 +7,17 @@ interface BlogArticleProps {
   date: string;
   dateTime?: string;
   children: ReactNode;
+  /** Section shown in the breadcrumb and eyebrow. Defaults to the blog. */
+  section?: { label: string; href: string; eyebrow: string };
 }
 
-export default function BlogArticle({ title, date, dateTime, children }: BlogArticleProps) {
+export default function BlogArticle({
+  title,
+  date,
+  dateTime,
+  children,
+  section = { label: "Blogs", href: "/blogs", eyebrow: "ProjectKaro Blog" },
+}: BlogArticleProps) {
   return (
     <div className={styles.wrapper}>
       <nav className={styles.breadcrumb} aria-label="Breadcrumb">
@@ -19,8 +27,8 @@ export default function BlogArticle({ title, date, dateTime, children }: BlogArt
         <span className={styles.crumbSep} aria-hidden="true">
           /
         </span>
-        <Link href="/blogs" className={styles.crumbLink}>
-          Blogs
+        <Link href={section.href} className={styles.crumbLink}>
+          {section.label}
         </Link>
         <span className={styles.crumbSep} aria-hidden="true">
           /
@@ -30,7 +38,7 @@ export default function BlogArticle({ title, date, dateTime, children }: BlogArt
         </span>
       </nav>
       <header className={styles.header}>
-        <p className={styles.eyebrow}>ProjectKaro Blog</p>
+        <p className={styles.eyebrow}>{section.eyebrow}</p>
         <h1 className={styles.title}>{title}</h1>
         <p className={styles.meta}>
           By <span className={styles.author}>ProjectKaro</span>
