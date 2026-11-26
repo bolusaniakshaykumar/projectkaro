@@ -4,6 +4,14 @@
 	"name": "projectkaro",
 	"compatibility_date": "2026-10-19",
 	"compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+	// Quote-form email settings (the SMTP password stays a dashboard secret: ZOHO_SMTP_PASS)
+	"vars": {
+		"ZOHO_SMTP_HOST": "smtp.zoho.in",
+		"ZOHO_SMTP_PORT": "465",
+		"ZOHO_SMTP_USER": "contact@projectkaro.com",
+		"SUBMISSION_EMAIL_RECIPIENTS": "contact@projectkaro.com,akshay@projectkaro.com"
+	},
+	"keep_vars": true,
 	"observability": {
 		"enabled": true
 	},
