@@ -4,7 +4,6 @@ import { useState } from "react";
 import styles from "./page.module.css";
 
 export default function EmailOnlyPage() {
-    const [password, setPassword] = useState("");
     const [studentName, setStudentName] = useState("");
     const [email, setEmail] = useState("");
     const [type, setType] = useState<"start" | "end" | "custom">("start");
@@ -26,7 +25,6 @@ export default function EmailOnlyPage() {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({
-                    password,
                     studentName,
                     email,
                     type,
@@ -50,6 +48,7 @@ export default function EmailOnlyPage() {
                 setCustomBody("");
             } else {
                 setStatus({ success: false, message: data.error || "Failed to send email" });
+                if (res.status === 401) window.location.href = "/admin/login";
             }
         } catch (err: any) {
             setStatus({ success: false, message: "Network error occurred." });
@@ -64,18 +63,6 @@ export default function EmailOnlyPage() {
                 <h1 className={styles.title}>Admin Email Tool</h1>
 
                 <form onSubmit={handleSubmit} className={styles.form}>
-                    <div className={styles.field}>
-                        <label>Admin Password</label>
-                        <input
-                            type="password"
-                            value={password}
-                            onChange={(e) => setPassword(e.target.value)}
-                            required
-                            placeholder="Enter env password"
-                        />
-                    </div>
-
-                    <div className={styles.separator} />
 
                     <div className={styles.field}>
                         <label>Template Type</label>

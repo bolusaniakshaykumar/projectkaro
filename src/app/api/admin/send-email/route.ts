@@ -1,17 +1,22 @@
 import { NextResponse } from "next/server";
 import nodemailer from "nodemailer";
+import { isAdmin } from "@/lib/server/admin-auth";
+import { escapeHtml } from "@/lib/server/mailer";
 
 export const runtime = "nodejs";
 
 export async function POST(request: Request) {
   try {
-    const body = await request.json();
-    const { password, studentName, email, type, amount, deliveryDate } = body;
-
-    // 1. Verify Password
-    if (password !== process.env.ADMIN_PASSWORD) {
-      return NextResponse.json({ error: "Invalid admin password" }, { status: 401 });
+    // 1. Verify admin session (logged in at /admin)
+    if (!(await isAdmin())) {
+      return NextResponse.json({ error: "Session expired. Log in again." }, { status: 401 });
     }
+
+    const body = await request.json();
+    const { email, type } = body;
+    const studentName = escapeHtml(body.studentName);
+    const amount = escapeHtml(body.amount);
+    const deliveryDate = escapeHtml(body.deliveryDate);
 
     if (!studentName || !email || !type) {
       return NextResponse.json({ error: "Missing required fields" }, { status: 400 });

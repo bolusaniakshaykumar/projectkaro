@@ -41,6 +41,11 @@ const nextConfig = {
   async redirects() {
     return [
       {
+        source: "/emailonly",
+        destination: "/admin/emails",
+        permanent: false,
+      },
+      {
         source: "/contact",
         destination: "/start-a-project",
         permanent: true,

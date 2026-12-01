@@ -1,11 +1,10 @@
 .container {
-    min-height: 100vh;
     display: flex;
-    align-items: center;
+    align-items: flex-start;
     justify-content: center;
     background-color: #0b0b12;
     color: #fff;
-    padding: 2rem;
+    padding: 0;
     font-family: var(--font-inter, sans-serif);
 }
 
@@ -137,4 +136,8 @@
     background: rgba(220, 53, 69, 0.1);
     color: #ff3b30;
     border: 1px solid rgba(220, 53, 69, 0.2);
+}
+@media (max-width: 600px) {
+    .row { flex-direction: column; }
+    .radioGroup { flex-wrap: wrap; }
 }

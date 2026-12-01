@@ -1,0 +1,59 @@
+# Payments (Cashfree Payment Links)
+
+Admin creates a payment link at **/admin/payments**. The client gets a branded link
+`https://projectkaro.com/pay/PK-YYMMDD-XXXXX`, plus (optionally) an email from
+no-reply@projectkaro.com, Cashfree's SMS + email, and Cashfree auto-reminders.
+The client pays on Cashfree's checkout (UPI, cards, netbanking). Cashfree calls
+`/api/payments/webhook`; the site verifies the signature, re-reads the link from
+Cashfree, updates the database and emails the client a receipt and the team an alert.
+
+## How it fits together
+
+| Piece | Where |
+|---|---|
+| Admin login (signed HttpOnly cookie, 12 h) | `src/lib/server/admin-auth.ts`, `session-token.ts`, `src/middleware.ts`, `/api/admin/login` |
+| Admin pages | `src/app/admin/` (login, dashboard, payments, emails) — `/emailonly` redirects to `/admin/emails` |
+| Cashfree client (fetch + Web Crypto, API version 2026-01-01) | `src/lib/server/cashfree.ts` |
+| Sync + exactly-once receipts | `src/lib/server/payments.ts`, `payments-store.ts` (Cloudflare D1, binding `DB`, table auto-created) |
+| Emails | `src/lib/server/mailer.ts` (Zoho SMTP, same settings as the quote form) |
+| Public pay page | `src/app/pay/[id]/` (noindex; client email hidden, phone masked) |
+| Webhook | `src/app/api/payments/webhook/route.ts` (set per link via `notify_url`, no dashboard setup needed) |
+
+Cashfree is the source of truth for money. The site never trusts amounts in a webhook payload;
+it always re-fetches the link. Receipts are claimed atomically in D1, so webhook retries,
+page refreshes and admin refreshes can never send the same receipt twice.
+
+## Environment
+
+| Name | Type | Value |
+|---|---|---|
+| `CASHFREE_APP_ID` | Secret | App ID (test or live, matching `CASHFREE_ENV`) |
+| `CASHFREE_SECRET_KEY` | Secret | Secret key (test or live) — never commit |
+| `CASHFREE_ENV` | Var in wrangler.jsonc | `sandbox` or `production` |
+| `ADMIN_PASSWORD` | Secret | Already used by the old /emailonly tool |
+| `ADMIN_SESSION_SECRET` | Secret, optional | Signs sessions; defaults to ADMIN_PASSWORD |
+| `DB` | D1 binding | See go-live step 1 |
+
+## Go-live checklist
+
+1. **Database** — done: D1 `projectkaro-payments` (Asia Pacific), bound as `DB` in `wrangler.jsonc`.
+2. **Secrets** (Workers → projectkaro → Settings → Variables and Secrets, type *Secret*):
+   `CASHFREE_APP_ID`, `CASHFREE_SECRET_KEY` — start with the **test** keys.
+3. Push. Test on the live site in sandbox: create a ₹1 link, pay with Net Banking → TEST Bank → SUCCESS,
+   confirm the receipt arrives and the admin list shows PAID.
+4. **Cashfree activation:** the site needs Terms, Privacy, Refund & Cancellation, Delivery/Shipping and Contact
+   pages whose business details match your KYC. Upload the ProjectKaro logo in the Cashfree dashboard so the
+   checkout shows it.
+5. **Go live:** replace the two secrets with the **production** keys and set `CASHFREE_ENV` to `production`
+   in `wrangler.jsonc`. Push. Make one real ₹1 payment to yourself and refund it from the Cashfree dashboard.
+
+## Testing (run before every push that touches payments)
+
+```bash
+pip install requests aiosmtpd
+bash tests/payments/run.sh        # needs .dev.vars with TEST keys and CASHFREE_ENV=sandbox
+```
+59 automated checks: login/session security, validation, create/cancel/resend against the real
+Cashfree sandbox, the pay page, forged-webhook rejection, emails. The paid flow (full and part payment,
+receipt exactly once, webhook-only trigger) needs a sandbox payment in a browser:
+open the link's Cashfree URL → Net Banking → TEST Bank → OTP 111000 → SUCCESS.
