@@ -60,7 +60,8 @@ const article = (w: string) => (/^[aeiou]/i.test(w) ? "an" : "a");
 export function bodyParts(d: CertificateData) {
   const dur = durationWord(d.termStart, d.termEnd);
   const lead = `has successfully completed ${dur ? `${article(dur)} ${dur} ` : "the "}`;
-  const mode = d.mode.trim() ? `, working ${d.mode.trim().toLowerCase() === "remote" ? "remotely" : d.mode.trim().toLowerCase()}` : "";
+  const m = d.mode.trim().toLowerCase();
+  const mode = m ? `, working ${m === "remote" ? "remotely" : m === "hybrid" ? "in a hybrid setup" : m === "on-site" ? "on-site" : m}` : "";
   const focus = d.focus.trim() ? ` on ${d.focus.trim()}` : "";
   const tail = ` at ProjectKaro${mode}${focus}${d.distinction ? ", and has been awarded this certificate with distinction" : ""}. We thank them for their contribution and wish them every success ahead.`;
   return { lead, programme: d.programme.trim(), tail };

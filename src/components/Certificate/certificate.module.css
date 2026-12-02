@@ -15,9 +15,10 @@
 .name { position: absolute; left: 111px; top: 212px; width: 880px; font-family: var(--cert-serif, "Cormorant Garamond", Georgia, serif); font-weight: 500; font-size: 84px; line-height: 108px; letter-spacing: -.015em; color: #0b1530; white-space: nowrap; overflow: hidden; text-overflow: clip; }
 .rule { position: absolute; left: 113px; top: 326px; width: 567px; height: 2px; background: #dcdde0; }
 .rule i { display: block; width: 103px; height: 2px; background: #0f1a3a; }
-.body { position: absolute; left: 113px; top: 344px; width: 600px; margin: 0; font-size: 13.6px; line-height: 22.5px; color: #3b4254; }
+.textBlock { position: absolute; left: 113px; top: 344px; width: 600px; }
+.body { min-height: 67.5px; margin: 0; font-size: 13.6px; line-height: 22.5px; color: #3b4254; }
 .body strong { color: #0f1a3a; font-weight: 600; }
-.meta { position: absolute; left: 113px; top: 431px; display: grid; grid-template-columns: 146px 171px auto; font-size: 12.5px; color: #0f1a3a; line-height: 18px; }
+.meta { margin-top: 19.5px; display: grid; grid-template-columns: 146px 171px auto; font-size: 12.5px; color: #0f1a3a; line-height: 18px; }
 .meta span { display: block; margin-bottom: 7px; font-size: 8.5px; letter-spacing: .24em; text-transform: uppercase; color: #8a8d98; line-height: 10px; }
 .sig { position: absolute; left: 114px; top: 620px; width: 250px; height: 54px; overflow: visible; }
 .sigLine { position: absolute; left: 113px; top: 669px; width: 265px; height: 1px; background: #b4b6bd; }

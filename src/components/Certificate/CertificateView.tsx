@@ -70,6 +70,7 @@ export default function CertificateView({ data: d }: { data: CertificateData }) 
       <div className={styles.certify}>This is to certify that</div>
       <div className={styles.name} style={nameSize(d.name)}>{d.name || "Full name"}</div>
       <div className={styles.rule}><i /></div>
+      <div className={styles.textBlock}>
       <p className={styles.body}>
         {d.bodyOverride.trim() ? (
           d.bodyOverride
@@ -85,6 +86,7 @@ export default function CertificateView({ data: d }: { data: CertificateData }) 
         <div><span>Role</span>{d.role}</div>
         <div><span>Term</span>{termLabel(d.termStart, d.termEnd)}</div>
         <div><span>Mode</span>{d.mode}</div>
+      </div>
       </div>
       <svg className={styles.sig} viewBox={SIGNATURE_VIEWBOX} aria-hidden="true">
         <g dangerouslySetInnerHTML={{ __html: SIGNATURE_PATHS }} />
