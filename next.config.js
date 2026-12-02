@@ -4,6 +4,14 @@ const nextConfig = {
   // keep it off everywhere else so Vercel builds behave exactly as before.
   ...(process.env.WORKERS_CI === "1" ? { output: "standalone" } : {}),
   reactStrictMode: true,
+  // worker-mailer imports the Workers-only "cloudflare:sockets"; leave it for the Workers bundler.
+  webpack: (config, { isServer }) => {
+    if (isServer) {
+      const prev = config.externals || [];
+      config.externals = [...(Array.isArray(prev) ? prev : [prev]), ({ request }, cb) => (request && request.startsWith("cloudflare:") ? cb(null, "module " + request) : cb())];
+    }
+    return config;
+  },
   poweredByHeader: false,
   compress: true,
   images: {

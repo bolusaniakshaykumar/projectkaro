@@ -18,6 +18,24 @@ export interface MailAttachment { filename: string; content: Uint8Array; content
 export async function sendMail(opts: { to: string | string[]; subject: string; html: string; replyTo?: string; attachments?: MailAttachment[] }) {
   const cfg = getMailConfig();
   if (!cfg.user || !cfg.pass) throw new Error("SMTP configuration missing");
+  // Cloudflare Workers refuses nodemailer's TCP connection, so send through its socket API first.
+  try {
+    const { WorkerMailer } = await import("worker-mailer");
+    await WorkerMailer.send(
+      { host: cfg.host, port: cfg.port, secure: cfg.port === 465, startTls: cfg.port !== 465, credentials: { username: cfg.user, password: cfg.pass }, authType: "plain" },
+      {
+        from: { name: "ProjectKaro", email: cfg.user },
+        to: opts.to,
+        reply: opts.replyTo || "contact@projectkaro.com",
+        subject: opts.subject,
+        html: opts.html,
+        attachments: (opts.attachments || []).map((a) => ({ filename: a.filename, content: Buffer.from(a.content).toString("base64"), mimeType: a.contentType })),
+      },
+    );
+    return;
+  } catch (err) {
+    console.error("worker-mailer failed, trying nodemailer:", String((err as { message?: string })?.message || err));
+  }
   const transporter = nodemailer.createTransport({
     host: cfg.host,
     port: cfg.port,
