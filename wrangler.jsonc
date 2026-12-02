@@ -12,7 +12,7 @@
 		"SUBMISSION_EMAIL_RECIPIENTS": "contact@projectkaro.com,akshay@projectkaro.com",
 		// Cashfree: "sandbox" for test money, "production" for live payments.
 		// CASHFREE_APP_ID and CASHFREE_SECRET_KEY are dashboard secrets, never committed.
-		"CASHFREE_ENV": "sandbox"
+		"CASHFREE_ENV": "production"
 	},
 	"keep_vars": true,
 	"observability": {

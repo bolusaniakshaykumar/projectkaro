@@ -195,10 +195,8 @@ export default function PaymentsAdminPage() {
           <h1 className={styles.h1}>Payments</h1>
           <p className={styles.lead} style={{ margin: 0 }}>Create a payment link, send it, get paid.</p>
         </div>
-        {meta && (
-          <span className={`${styles.modeBadge} ${live ? styles.modeLive : styles.modeSandbox}`}>
-            {live ? "Live payments" : "Sandbox (test money)"}
-          </span>
+        {meta && !live && (
+          <span className={`${styles.modeBadge} ${styles.modeSandbox}`}>Test mode: no real money moves</span>
         )}
       </div>
 
