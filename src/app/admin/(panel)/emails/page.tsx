@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import styles from "./page.module.css";
 
 export default function EmailOnlyPage() {
@@ -13,6 +13,13 @@ export default function EmailOnlyPage() {
     const [customBody, setCustomBody] = useState("");
 
     const [loading, setLoading] = useState(false);
+
+    // Prefill from the Clients page: /admin/emails?name=&email=
+    useEffect(() => {
+        const p = new URLSearchParams(window.location.search);
+        if (p.get("name")) setStudentName(p.get("name") || "");
+        if (p.get("email")) setEmail(p.get("email") || "");
+    }, []);
     const [status, setStatus] = useState<{ success: boolean; message: string } | null>(null);
 
     const handleSubmit = async (e: React.FormEvent) => {

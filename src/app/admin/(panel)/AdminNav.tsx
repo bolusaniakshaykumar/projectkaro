@@ -6,6 +6,7 @@ import styles from "../admin.module.css";
 
 const LINKS = [
   { href: "/admin", label: "Dashboard" },
+  { href: "/admin/crm", label: "Clients" },
   { href: "/admin/payments", label: "Payments" },
   { href: "/admin/emails", label: "Emails" },
 ];
@@ -21,7 +22,7 @@ export default function AdminNav() {
   return (
     <nav className={styles.nav} aria-label="Admin">
       {LINKS.map((l) => (
-        <Link key={l.href} href={l.href} className={`${styles.navLink} ${pathname === l.href ? styles.navActive : ""}`}>
+        <Link key={l.href} href={l.href} className={`${styles.navLink} ${(l.href === "/admin" ? pathname === l.href : pathname.startsWith(l.href)) ? styles.navActive : ""}`}>
           {l.label}
         </Link>
       ))}

@@ -7,6 +7,24 @@ The client pays on Cashfree's checkout (UPI, cards, netbanking). Cashfree calls
 `/api/payments/webhook`; the site verifies the signature, re-reads the link from
 Cashfree, updates the database and emails the client a receipt and the team an alert.
 
+## Invoices and receipts
+
+- A part payment gets a **payment receipt** (`PK-R/2026-27/0001`); the payment that completes a link gets the
+  **invoice** (`PK/2026-27/0001`) listing every payment. Series reset each financial year (April to March).
+- Numbers are taken only after a payment is confirmed and claimed in D1, so webhook retries and page
+  refreshes never create duplicates or gaps.
+- The A4 PDF (Archivo, locked logo, Udyam number in the footer, no GST content) is attached to the client
+  email and the team alert. Admin → Payments shows each document with **open** and **resend**.
+- Code: `src/lib/server/invoice-pdf.ts` (layout), `invoice-assets.ts` (fonts + logo, generated),
+  `payments.ts` (`issueDocument`), `payments-store.ts` (`documents`, `counters` tables).
+
+## Clients (CRM)
+
+Admin → Clients. Contacts are created automatically from quote-form enquiries, payment links, payments and
+admin emails (matched by email, then phone). Stages: New → Contacted → Quoted → Won → Paid → Delivered / Lost.
+Automatic updates only move a contact forward and never override Lost or Delivered. Follow-up dates show on
+the admin dashboard. Code: `src/lib/server/crm.ts`, `src/app/api/admin/crm/*`, `src/app/admin/(panel)/crm/*`.
+
 ## How it fits together
 
 | Piece | Where |
@@ -53,7 +71,7 @@ page refreshes and admin refreshes can never send the same receipt twice.
 pip install requests aiosmtpd
 bash tests/payments/run.sh        # needs .dev.vars with TEST keys and CASHFREE_ENV=sandbox
 ```
-59 automated checks: login/session security, validation, create/cancel/resend against the real
+127 automated checks (payments, invoices, CRM, security): login/session security, validation, create/cancel/resend against the real
 Cashfree sandbox, the pay page, forged-webhook rejection, emails. The paid flow (full and part payment,
 receipt exactly once, webhook-only trigger) needs a sandbox payment in a browser:
 open the link's Cashfree URL → Net Banking → TEST Bank → OTP 111000 → SUCCESS.

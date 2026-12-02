@@ -33,7 +33,7 @@ export async function verifySessionToken(token: string | undefined | null): Prom
 
 /** For server components and route handlers. */
 export async function isAdmin(): Promise<boolean> {
-  return verifySessionToken(cookies().get(ADMIN_COOKIE)?.value);
+  return verifySessionToken((await cookies()).get(ADMIN_COOKIE)?.value);
 }
 
 export const sessionCookieOptions = {

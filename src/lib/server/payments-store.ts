@@ -74,6 +74,22 @@ async function ensureSchema(db: D1) {
       )`,
     )
     .run();
+  await db.prepare(`CREATE TABLE IF NOT EXISTS counters (series TEXT PRIMARY KEY, last INTEGER NOT NULL DEFAULT 0)`).run();
+  await db
+    .prepare(
+      `CREATE TABLE IF NOT EXISTS documents (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        number TEXT NOT NULL UNIQUE,
+        kind TEXT NOT NULL,
+        link_id TEXT NOT NULL,
+        paid_total REAL NOT NULL,
+        data TEXT NOT NULL,
+        created_at TEXT NOT NULL,
+        emailed_at TEXT,
+        UNIQUE (link_id, kind, paid_total)
+      )`,
+    )
+    .run();
   schemaReady = true;
 }
 
@@ -119,7 +135,7 @@ export async function upsertFromLink(link: CashfreeLink, mode: string) {
 export async function listPayments(limit = 200): Promise<PaymentRow[] | null> {
   return withDb(async (db) => {
     const { results } = await db
-      .prepare(`SELECT * FROM payments ORDER BY created_at DESC LIMIT ?1`)
+      .prepare(`SELECT * FROM payments ORDER BY created_at DESC, rowid DESC LIMIT ?1`)
       .bind(limit)
       .all();
     return results as PaymentRow[];
@@ -158,4 +174,84 @@ export async function claimPaidNotification(linkId: string, paidTotal: number): 
   });
   if (!result || !result.won) return null;
   return result.prevPaid;
+}
+
+export interface DocumentRow {
+  id: number;
+  number: string;
+  kind: "invoice" | "receipt";
+  link_id: string;
+  paid_total: number;
+  data: string;
+  created_at: string;
+  emailed_at: string | null;
+}
+
+/** Indian financial year for a date, e.g. 2026-27 (April to March, IST). */
+export function financialYear(iso: string): string {
+  const d = new Date(new Date(iso).getTime() + 5.5 * 3600 * 1000);
+  const y = d.getUTCFullYear();
+  const start = d.getUTCMonth() >= 3 ? y : y - 1;
+  return `${start}-${String((start + 1) % 100).padStart(2, "0")}`;
+}
+
+/**
+ * Returns the document for (link, kind, paid total), creating it with the next number in its series.
+ * Invoices: PK/2026-27/0001. Receipts: PK-R/2026-27/0001. Numbers are only taken for confirmed payments.
+ */
+export async function getOrCreateDocument(
+  linkId: string,
+  kind: "invoice" | "receipt",
+  paidTotal: number,
+  issuedAt: string,
+  build: (number: string) => object,
+): Promise<DocumentRow | null> {
+  return withDb(async (db) => {
+    const existing = await db
+      .prepare(`SELECT * FROM documents WHERE link_id = ?1 AND kind = ?2 AND paid_total = ?3`)
+      .bind(linkId, kind, paidTotal)
+      .first();
+    if (existing) return existing as DocumentRow;
+    const fy = financialYear(issuedAt);
+    const series = `${kind === "invoice" ? "PK" : "PK-R"}/${fy}`;
+    const row = await db
+      .prepare(`INSERT INTO counters (series, last) VALUES (?1, 1) ON CONFLICT(series) DO UPDATE SET last = last + 1 RETURNING last`)
+      .bind(series)
+      .first();
+    const number = `${series}/${String(Number(row?.last ?? 1)).padStart(4, "0")}`;
+    const data = JSON.stringify(build(number));
+    try {
+      await db
+        .prepare(`INSERT INTO documents (number, kind, link_id, paid_total, data, created_at) VALUES (?1, ?2, ?3, ?4, ?5, ?6)`)
+        .bind(number, kind, linkId, paidTotal, data, new Date().toISOString())
+        .run();
+    } catch {
+      // Lost a race for the same payment: use the row the other request created.
+    }
+    return (await db
+      .prepare(`SELECT * FROM documents WHERE link_id = ?1 AND kind = ?2 AND paid_total = ?3`)
+      .bind(linkId, kind, paidTotal)
+      .first()) as DocumentRow;
+  });
+}
+
+export async function getDocument(id: number): Promise<DocumentRow | null> {
+  const row = await withDb((db) => db.prepare(`SELECT * FROM documents WHERE id = ?1`).bind(id).first());
+  return (row as DocumentRow) ?? null;
+}
+
+export async function listDocumentsByLink(): Promise<Record<string, Pick<DocumentRow, "id" | "number" | "kind" | "created_at" | "emailed_at">[]>> {
+  const rows = await withDb(async (db) => {
+    const { results } = await db
+      .prepare(`SELECT id, number, kind, link_id, created_at, emailed_at FROM documents ORDER BY id DESC LIMIT 1000`)
+      .all();
+    return results as any[];
+  });
+  const map: Record<string, any[]> = {};
+  for (const r of rows || []) (map[r.link_id] ||= []).push(r);
+  return map;
+}
+
+export async function markDocumentEmailed(id: number) {
+  return withDb((db) => db.prepare(`UPDATE documents SET emailed_at = ?2 WHERE id = ?1`).bind(id, new Date().toISOString()).run());
 }

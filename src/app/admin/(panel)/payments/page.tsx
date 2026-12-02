@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import styles from "../../admin.module.css";
+import { PAYMENT_METHODS } from "@/lib/payment-methods";
 
 type Payment = {
   link_id: string;
@@ -16,6 +17,7 @@ type Payment = {
   expiry: string | null;
   branded_url: string;
   request_email_sent_at: string | null;
+  documents?: { id: number; number: string; kind: "invoice" | "receipt"; emailed_at: string | null }[];
 };
 
 type Created = { linkId: string; brandedUrl: string; emailSent: boolean; warning: string | null; amount: number; name: string; phone: string };
@@ -25,10 +27,21 @@ const ist = (iso?: string | null) =>
   iso ? new Date(iso).toLocaleString("en-IN", { timeZone: "Asia/Kolkata", dateStyle: "medium", timeStyle: "short" }) : "";
 const statusLabel = (s: string) => s.replace(/_/g, " ");
 
-const EMPTY = { name: "", email: "", phone: "", amount: "", purpose: "", partial: false, minimumPartial: "", expiryDate: "", sendEmail: true, cashfreeNotify: true, autoReminders: true };
+const ALL_METHODS = PAYMENT_METHODS.map((m) => m.code);
+type Note = { key: string; value: string };
+const EMPTY = {
+  name: "", email: "", phone: "", amount: "", purpose: "",
+  partial: false, minimumPartial: "", expiryDate: "",
+  sendEmail: true, notifySms: true, notifyEmail: true, autoReminders: true,
+  linkId: "", upiIntent: false, enableInvoice: false,
+  paymentMethods: ALL_METHODS as string[],
+  notes: [] as Note[],
+};
+type Form = typeof EMPTY;
+const slugify = (v: string) => v.toLowerCase().replace(/\s+/g, "-").replace(/[^a-z0-9_-]/g, "").slice(0, 50);
 
 export default function PaymentsAdminPage() {
-  const [form, setForm] = useState(EMPTY);
+  const [form, setForm] = useState<Form>(EMPTY);
   const [creating, setCreating] = useState(false);
   const [created, setCreated] = useState<Created | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -58,8 +71,23 @@ export default function PaymentsAdminPage() {
     load();
   }, [load]);
 
-  const set = (k: keyof typeof EMPTY) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
+  // Prefill from the Clients page: /admin/payments?name=&email=&phone=
+  useEffect(() => {
+    const p = new URLSearchParams(window.location.search);
+    const name = p.get("name"), email = p.get("email"), phone = p.get("phone");
+    if (name || email || phone) setForm((f) => ({ ...f, name: name || f.name, email: email || f.email, phone: phone || f.phone }));
+  }, []);
+
+  const set = (k: keyof Form) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
     setForm((f) => ({ ...f, [k]: e.target.type === "checkbox" ? (e.target as HTMLInputElement).checked : e.target.value }));
+  const toggleMethod = (code: string) =>
+    setForm((f) => ({
+      ...f,
+      paymentMethods: f.paymentMethods.includes(code) ? f.paymentMethods.filter((c) => c !== code) : [...f.paymentMethods, code],
+    }));
+  const setNote = (i: number, part: keyof Note, value: string) =>
+    setForm((f) => ({ ...f, notes: f.notes.map((n, j) => (j === i ? { ...n, [part]: value } : n)) }));
+  const origin = typeof window !== "undefined" ? window.location.origin : "https://projectkaro.com";
 
   const create = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -70,7 +98,12 @@ export default function PaymentsAdminPage() {
       const res = await fetch("/api/admin/payments", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...form, amount: Number(form.amount), minimumPartial: form.partial ? Number(form.minimumPartial) : undefined }),
+        body: JSON.stringify({
+          ...form,
+          amount: Number(form.amount),
+          minimumPartial: form.partial ? Number(form.minimumPartial) : undefined,
+          notes: form.notes.filter((n) => n.key.trim() && n.value.trim()),
+        }),
       });
       handle401(res);
       const data = await res.json().catch(() => ({}));
@@ -124,6 +157,27 @@ export default function PaymentsAdminPage() {
         setNotice(action === "resend" ? `Payment request email sent again for ${id}.` : action === "cancel" ? `${id} cancelled.` : `${id} refreshed.`);
       }
       setConfirmCancel(null);
+      load();
+    } catch (err: any) {
+      setNotice(`Error: ${err.message}`);
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  const resendDoc = async (id: number, number: string) => {
+    setBusy(`doc:${id}`);
+    setNotice(null);
+    try {
+      const res = await fetch(`/api/admin/documents/${id}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "resend" }),
+      });
+      handle401(res);
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || "Could not resend");
+      setNotice(`${number} emailed to the client again.`);
       load();
     } catch (err: any) {
       setNotice(`Error: ${err.message}`);
@@ -200,10 +254,61 @@ export default function PaymentsAdminPage() {
           </div>
           <div className={styles.checks}>
             <label className={styles.check}><input type="checkbox" checked={form.sendEmail} onChange={set("sendEmail")} /> Email from no-reply@projectkaro.com</label>
-            <label className={styles.check}><input type="checkbox" checked={form.cashfreeNotify} onChange={set("cashfreeNotify")} /> Cashfree SMS + email</label>
+            <label className={styles.check}><input type="checkbox" checked={form.notifyEmail} onChange={set("notifyEmail")} /> Cashfree email</label>
+            <label className={styles.check}><input type="checkbox" checked={form.notifySms} onChange={set("notifySms")} /> Cashfree SMS</label>
             <label className={styles.check}><input type="checkbox" checked={form.autoReminders} onChange={set("autoReminders")} /> Cashfree auto-reminders</label>
           </div>
-          <button className={styles.primary} disabled={creating || meta?.cashfreeConfigured === false}>
+
+          <details className={styles.advanced}>
+            <summary>Advanced options</summary>
+            <div className={styles.advancedBody}>
+              <div className={styles.field}>
+                <label htmlFor="linkId">Custom link name (optional)</label>
+                <input id="linkId" placeholder="e.g. rahul-website-advance" maxLength={50} value={form.linkId}
+                  onChange={(e) => setForm((f) => ({ ...f, linkId: slugify(e.target.value) }))} />
+                <span className={styles.hint}>
+                  {origin}/pay/<strong>{form.linkId || "PK-auto-generated"}</strong> · letters, numbers, - and _ only. Cannot be changed later.
+                </span>
+              </div>
+
+              <fieldset className={styles.fieldset}>
+                <legend className={styles.label}>Payment methods the client can use</legend>
+                <div className={styles.checks}>
+                  {PAYMENT_METHODS.map((m) => (
+                    <label key={m.code} className={styles.check}>
+                      <input type="checkbox" checked={form.paymentMethods.includes(m.code)} onChange={() => toggleMethod(m.code)} /> {m.label}
+                    </label>
+                  ))}
+                </div>
+                <span className={styles.hint}>
+                  <button type="button" className={styles.linkBtn} onClick={() => setForm((f) => ({ ...f, paymentMethods: ALL_METHODS }))}>Select all</button>
+                  {" · "}
+                  <button type="button" className={styles.linkBtn} onClick={() => setForm((f) => ({ ...f, paymentMethods: ["upi"] }))}>UPI only</button>
+                  {" · Methods not enabled on your Cashfree account are hidden by Cashfree automatically."}
+                </span>
+              </fieldset>
+
+              <div className={styles.checks}>
+                <label className={styles.check}><input type="checkbox" checked={form.upiIntent} onChange={set("upiIntent")} /> Open the UPI app directly on mobile</label>
+                <label className={styles.check}><input type="checkbox" checked={form.enableInvoice} onChange={set("enableInvoice")} /> Cashfree invoice (needs invoice settings in your Cashfree dashboard)</label>
+              </div>
+
+              <fieldset className={styles.fieldset}>
+                <legend className={styles.label}>Internal notes (stored with the payment in Cashfree, not shown to the client)</legend>
+                {form.notes.map((n, i) => (
+                  <div key={i} className={styles.noteRow}>
+                    <input placeholder="Label, e.g. Project" maxLength={40} value={n.key} onChange={(e) => setNote(i, "key", e.target.value)} />
+                    <input placeholder="Value, e.g. Dental clinic site" maxLength={200} value={n.value} onChange={(e) => setNote(i, "value", e.target.value)} />
+                    <button type="button" className={styles.ghost} onClick={() => setForm((f) => ({ ...f, notes: f.notes.filter((_, j) => j !== i) }))}>Remove</button>
+                  </div>
+                ))}
+                {form.notes.length < 4 && (
+                  <button type="button" className={styles.ghost} onClick={() => setForm((f) => ({ ...f, notes: [...f.notes, { key: "", value: "" }] }))}>Add note</button>
+                )}
+              </fieldset>
+            </div>
+          </details>
+          <button className={styles.primary} disabled={creating || meta?.cashfreeConfigured === false || form.paymentMethods.length === 0}>
             {creating ? "Creating…" : "Create payment link"}
           </button>
           {error && <div className={styles.err}>{error}</div>}
@@ -264,7 +369,19 @@ export default function PaymentsAdminPage() {
                       {inr(p.amount)}
                       {p.amount_paid > 0 && <div className={styles.muted}>Paid {inr(p.amount_paid)}</div>}
                     </td>
-                    <td data-label="Status"><span className={`${styles.status} ${styles["s_" + p.status] || ""}`}>{statusLabel(p.status)}</span></td>
+                    <td data-label="Status">
+                      <span className={`${styles.status} ${styles["s_" + p.status] || ""}`}>{statusLabel(p.status)}</span>
+                      {(p.documents || []).map((d) => (
+                        <div key={d.id} className={styles.docLine}>
+                          <a href={`/api/admin/documents/${d.id}`} target="_blank" rel="noopener noreferrer">
+                            {d.kind === "invoice" ? "Invoice" : "Receipt"} {d.number}
+                          </a>
+                          <button type="button" className={styles.linkBtn} disabled={!!busy} onClick={() => resendDoc(d.id, d.number)}>
+                            {busy === `doc:${d.id}` ? "Sending…" : "Resend"}
+                          </button>
+                        </div>
+                      ))}
+                    </td>
                     <td data-label="Created">
                       {ist(p.created_at)}
                       {p.expiry && open && <div className={styles.muted}>Expires {ist(p.expiry)}</div>}

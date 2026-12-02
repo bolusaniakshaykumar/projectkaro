@@ -13,7 +13,9 @@ export function getMailConfig() {
   return { host, port, user, pass, adminRecipients };
 }
 
-export async function sendMail(opts: { to: string | string[]; subject: string; html: string; replyTo?: string }) {
+export interface MailAttachment { filename: string; content: Uint8Array; contentType: string }
+
+export async function sendMail(opts: { to: string | string[]; subject: string; html: string; replyTo?: string; attachments?: MailAttachment[] }) {
   const cfg = getMailConfig();
   if (!cfg.user || !cfg.pass) throw new Error("SMTP configuration missing");
   const transporter = nodemailer.createTransport({
@@ -28,6 +30,7 @@ export async function sendMail(opts: { to: string | string[]; subject: string; h
     subject: opts.subject,
     html: opts.html,
     replyTo: opts.replyTo || "contact@projectkaro.com",
+    attachments: (opts.attachments || []).map((a) => ({ filename: a.filename, content: Buffer.from(a.content), contentType: a.contentType })),
   });
 }
 
@@ -52,15 +55,15 @@ export function formatIST(iso?: string | null): string {
 }
 
 const S = {
-  page: "font-family: Inter, system-ui, -apple-system, sans-serif; background:#0b0b12; color:#eaeaf0; padding:24px 12px;",
-  card: "max-width:600px; margin:0 auto; background:#121220; padding:32px 28px; border-radius:12px; border:1px solid #2a2a3b;",
-  h1: "color:#ffffff; font-size:24px; line-height:1.3; margin:0 0 20px;",
-  p: "color:#b5b6c6; font-size:16px; line-height:1.6; margin:0 0 16px;",
-  box: "background:#181828; padding:18px 20px; border-radius:8px; border:1px solid #2a2a3b; margin:20px 0;",
-  row: "margin:6px 0; color:#9fa1b6; font-size:15px;",
-  hl: "color:#b9cdff; font-weight:600;",
+  page: "font-family: Inter, system-ui, -apple-system, 'Segoe UI', Arial, sans-serif; background:#f5f7fc; color:#10213f; padding:24px 12px;",
+  card: "max-width:600px; margin:0 auto; background:#ffffff; padding:32px 28px; border-radius:12px; border:1px solid #dbe3f1; border-top:4px solid #1e56e8;",
+  h1: "color:#10213f; font-size:24px; line-height:1.3; margin:0 0 20px;",
+  p: "color:#4b5874; font-size:16px; line-height:1.6; margin:0 0 16px;",
+  box: "background:#f5f7fc; padding:18px 20px; border-radius:8px; border:1px solid #dbe3f1; margin:20px 0;",
+  row: "margin:6px 0; color:#66728c; font-size:15px;",
+  hl: "color:#10213f; font-weight:600;",
   btn: "display:inline-block; background:#1e56e8; color:#ffffff; text-decoration:none; font-weight:600; padding:14px 26px; border-radius:8px; font-size:16px;",
-  small: "color:#7d7f94; font-size:13px; line-height:1.6; margin:20px 0 0;",
+  small: "color:#66728c; font-size:13px; line-height:1.6; margin:20px 0 0;",
 };
 
 export function emailShell(heading: string, inner: string): string {
@@ -69,7 +72,7 @@ export function emailShell(heading: string, inner: string): string {
     <h1 style="${S.h1}">${heading}</h1>
     ${inner}
     <p style="${S.p}">Cheers,<br>Team ProjectKaro</p>
-    <p style="${S.small}">ProjectKaro · projectkaro.com · contact@projectkaro.com · +91 73969 91624</p>
+    <p style="${S.small}">ProjectKaro · Hyderabad, India · projectkaro.com · contact@projectkaro.com · +91 73969 91624<br>Udyam UDYAM-TS-12-0052800</p>
   </div></div></body></html>`;
 }
 
@@ -111,6 +114,7 @@ export function paymentReceiptEmail(p: {
   totalPaid: number;
   total: number;
   url: string;
+  document?: { kind: "invoice" | "receipt"; number: string } | null;
 }) {
   const fully = p.totalPaid >= p.total;
   const balance = Math.max(0, p.total - p.totalPaid);
@@ -128,8 +132,11 @@ export function paymentReceiptEmail(p: {
        ${fully ? "" : `<p style="${S.row}"><strong>Balance due:</strong> <span style="${S.hl}">${formatINR(balance)}</span></p>`}
        <p style="${S.row}"><strong>Reference:</strong> <span style="${S.hl}">${escapeHtml(p.linkId)}</span></p>
      </div>
-     ${fully ? "" : `<p style="${S.p}">You can pay the balance any time from the same link: <a href="${escapeHtml(p.url)}" style="color:#5b8cff;">${escapeHtml(p.url)}</a></p>`}
-     <p style="${S.p}">Keep this email as your payment confirmation. Cashfree also sends its own transaction receipt.</p>`,
+     ${fully ? "" : `<p style="${S.p}">You can pay the balance any time from the same link: <a href="${escapeHtml(p.url)}" style="color:#1e56e8;">${escapeHtml(p.url)}</a></p>`}
+     ${p.document
+       ? `<p style="${S.p}">Your ${p.document.kind === "invoice" ? "invoice" : "payment receipt"} <strong style="color:#10213f;">${escapeHtml(p.document.number)}</strong> is attached as a PDF.</p>`
+       : `<p style="${S.p}">Keep this email as your payment confirmation.</p>`}
+     <p style="${S.small}">Cashfree Payments also sends its own transaction receipt.</p>`,
   );
   return { subject, html };
 }
@@ -156,7 +163,7 @@ export function adminPaymentAlert(p: {
        <p style="${S.row}"><strong>Status:</strong> <span style="${S.hl}">${escapeHtml(p.status)}</span></p>
        <p style="${S.row}"><strong>Reference:</strong> <span style="${S.hl}">${escapeHtml(p.linkId)}</span></p>
      </div>
-     <p style="${S.p}"><a href="https://projectkaro.com/admin/payments" style="color:#5b8cff;">Open the payments admin</a></p>`,
+     <p style="${S.p}"><a href="https://projectkaro.com/admin/payments" style="color:#1e56e8;">Open the payments admin</a></p>`,
   );
   return { subject, html };
 }

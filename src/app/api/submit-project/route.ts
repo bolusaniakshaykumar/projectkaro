@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
 import nodemailer from "nodemailer";
+import { track } from "@/lib/server/crm";
+import { clientIp, rateLimit } from "@/lib/server/rate-limit";
 
 // Node.js runtime (required for nodemailer)
 export const runtime = "nodejs";
@@ -32,11 +34,15 @@ function validateFile(file: File): string | null {
 }
 
 function validateEmail(email: string): boolean {
-  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+  return email.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
 }
 
 export async function POST(request: Request) {
   try {
+    // Spam guard: 6 enquiries per IP per 10 minutes.
+    if (!(await rateLimit(`enquiry:${clientIp(request)}`, 6, 10 * 60))) {
+      return NextResponse.json({ error: "Too many submissions. Please try again in a few minutes, or message us on WhatsApp." }, { status: 429 });
+    }
     const formData = await request.formData();
 
     const fullName = (formData.get("fullName") as string)?.trim() || "";
@@ -103,6 +109,15 @@ export async function POST(request: Request) {
       buffer = Buffer.from(await abstract.arrayBuffer());
       fileName = abstract.name || "abstract.pdf";
     }
+
+    // CRM: every valid enquiry becomes (or updates) a contact, before email sending can fail.
+    await track(
+      { name: fullName, email, phone: phoneDigits, source: "Quote form", stage: "New" },
+      {
+        type: "enquiry",
+        summary: `Quote request: ${projectType || "project"}${projectTitle ? ` (${projectTitle})` : ""}${message ? `. ${message.slice(0, 300)}` : ""} [${sourceLine}${landingPage ? `, ${landingPage}` : ""}]`,
+      },
+    );
 
     // Env config: prefer Zoho-specific vars, fallback to legacy
     const smtpHost = process.env.ZOHO_SMTP_HOST || "smtp.zoho.com";

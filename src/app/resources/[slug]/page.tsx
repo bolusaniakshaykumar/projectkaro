@@ -16,7 +16,8 @@ export function generateStaticParams() {
   return RESOURCES.map((r) => ({ slug: r.slug }));
 }
 
-export function generateMetadata({ params }: { params: { slug: string } }) {
+export async function generateMetadata(props: { params: Promise<{ slug: string }> }) {
+  const params = await props.params;
   const r = getResource(params.slug);
   if (!r) return {};
   return createPageMetadata({
@@ -27,7 +28,8 @@ export function generateMetadata({ params }: { params: { slug: string } }) {
   });
 }
 
-export default function ResourcePage({ params }: { params: { slug: string } }) {
+export default async function ResourcePage(props: { params: Promise<{ slug: string }> }) {
+  const params = await props.params;
   const r = getResource(params.slug);
   if (!r) notFound();
 

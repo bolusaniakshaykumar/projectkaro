@@ -8,7 +8,20 @@ import { ADMIN_COOKIE, verifySessionToken } from "@/lib/server/session-token";
  */
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
-  if (pathname === "/admin/login") return NextResponse.next();
+
+  // CSRF defence in depth (the session cookie is already SameSite=Strict):
+  // any state-changing admin API call must come from this site's own pages.
+  if (pathname.startsWith("/api/admin/") && !["GET", "HEAD", "OPTIONS"].includes(request.method)) {
+    const origin = request.headers.get("origin");
+    const site = request.headers.get("sec-fetch-site");
+    const host = request.headers.get("host");
+    const sameOrigin = origin ? safeHost(origin) === host : site ? site === "same-origin" || site === "none" : true;
+    if (!sameOrigin) return NextResponse.json({ error: "Cross-site request blocked." }, { status: 403 });
+  }
+
+  if (pathname === "/admin/login" || pathname === "/api/admin/login" || pathname === "/api/admin/logout") {
+    return NextResponse.next();
+  }
 
   const token = request.cookies.get(ADMIN_COOKIE)?.value;
   const secret = process.env.ADMIN_SESSION_SECRET || process.env.ADMIN_PASSWORD;
@@ -25,6 +38,14 @@ export async function middleware(request: NextRequest) {
   return NextResponse.redirect(url, 307);
 }
 
+function safeHost(origin: string): string | null {
+  try {
+    return new URL(origin).host;
+  } catch {
+    return null;
+  }
+}
+
 export const config = {
-  matcher: ["/admin", "/admin/((?!login).*)", "/api/admin/((?!login|logout).*)"],
+  matcher: ["/admin", "/admin/((?!login).*)", "/api/admin/:path*"],
 };

@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import nodemailer from "nodemailer";
 import { isAdmin } from "@/lib/server/admin-auth";
 import { escapeHtml } from "@/lib/server/mailer";
+import { track } from "@/lib/server/crm";
 
 export const runtime = "nodejs";
 
@@ -18,6 +19,12 @@ export async function POST(request: Request) {
     const amount = escapeHtml(body.amount);
     const deliveryDate = escapeHtml(body.deliveryDate);
 
+    if (typeof email !== "string" || email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      return NextResponse.json({ error: "Enter a valid email address." }, { status: 400 });
+    }
+    if (!["start", "end", "custom"].includes(type)) {
+      return NextResponse.json({ error: "Unknown email type" }, { status: 400 });
+    }
     if (!studentName || !email || !type) {
       return NextResponse.json({ error: "Missing required fields" }, { status: 400 });
     }
@@ -92,15 +99,16 @@ export async function POST(request: Request) {
       if (!customTitle || !customBody) {
         return NextResponse.json({ error: "Missing custom title or body" }, { status: 400 });
       }
-      subject = `${customTitle} | ProjectKaro`;
+      const safeTitle = escapeHtml(String(customTitle).replace(/[\r\n]+/g, " ").slice(0, 200));
+      subject = `${String(customTitle).replace(/[\r\n]+/g, " ").slice(0, 200)} | ProjectKaro`;
       // Convert newlines to breaks for simple formatting
-      const formattedBody = customBody.replace(/\n/g, "<br/>");
+      const formattedBody = escapeHtml(String(customBody).slice(0, 20000)).replace(/\n/g, "<br/>");
 
       htmlContent = `
         <div style="${commonStyle}">
           <div style="${containerStyle}">
             <img src="https://projectkaro.com/logo.png" alt="ProjectKaro" width="120" style="margin-bottom:30px;">
-            <h1 style="${headingStyle}">${customTitle}</h1>
+            <h1 style="${headingStyle}">${safeTitle}</h1>
             <p style="${textStyle}">Hi ${studentName},</p>
             <div style="${textStyle}">${formattedBody}</div>
             <br/>
@@ -117,6 +125,11 @@ export async function POST(request: Request) {
       subject,
       html: htmlContent,
     });
+
+    await track(
+      { name: String(body.studentName ?? ""), email, source: "Admin email", stage: type === "start" ? "Won" : type === "end" ? "Delivered" : undefined },
+      { type: "email", summary: `Email sent: ${subject}` },
+    );
 
     return NextResponse.json({ success: true });
 

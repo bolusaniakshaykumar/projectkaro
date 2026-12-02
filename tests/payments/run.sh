@@ -10,7 +10,9 @@ export MAIL_DIR="${MAIL_DIR:-/tmp/pk-mail}"; rm -rf "$MAIL_DIR"; mkdir -p "$MAIL
 # Test-only config: same worker plus a throwaway local D1 database.
 python3 - <<'PY'
 s = open("wrangler.jsonc").read()
-s = s.replace('"images": {', '"d1_databases": [{ "binding": "DB", "database_name": "pk-test", "database_id": "00000000-0000-0000-0000-000000000000" }],\n\t"images": {', 1)
+# wrangler dev always uses a local D1 copy; add a binding only if the config has none.
+if '"d1_databases"' not in s:
+    s = s.replace('"images": {', '"d1_databases": [{ "binding": "DB", "database_name": "pk-test", "database_id": "00000000-0000-0000-0000-000000000000" }],\n\t"images": {', 1)
 open(".wrangler-test.jsonc", "w").write(s)
 PY
 # Local overrides: fake mail server, local site URL (not written to .dev.vars).

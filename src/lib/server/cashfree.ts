@@ -35,11 +35,23 @@ export interface CreateLinkInput {
   customer: { name: string; email: string; phone: string };
   partial?: { minimum: number } | null;
   expiryTime?: string | null; // ISO 8601
-  cashfreeNotify: boolean;
+  /** Cashfree's own SMS and email to the customer (SMS is sent in production only). */
+  notifySms: boolean;
+  notifyEmail: boolean;
   autoReminders: boolean;
   notifyUrl: string;
   returnUrl: string;
+  /** Subset of PAYMENT_METHODS; empty or omitted = all methods. */
+  paymentMethods?: string[];
+  /** Open the UPI app directly on mobile. */
+  upiIntent?: boolean;
+  /** Internal key/value notes (Cashfree allows 5 pairs; one is used for "source"). */
+  notes?: Record<string, string>;
+  /** Ask Cashfree to generate an invoice (needs invoice settings in the Cashfree dashboard). */
+  enableInvoice?: boolean;
 }
+
+export { PAYMENT_METHODS } from "@/lib/payment-methods";
 
 export function cashfreeMode(): "sandbox" | "production" {
   return process.env.CASHFREE_ENV === "production" ? "production" : "sandbox";
@@ -109,11 +121,17 @@ export async function createLink(input: CreateLinkInput): Promise<CashfreeLink> 
       customer_email: input.customer.email,
       customer_phone: input.customer.phone,
     },
-    link_notify: { send_sms: input.cashfreeNotify, send_email: input.cashfreeNotify },
+    link_notify: { send_sms: input.notifySms, send_email: input.notifyEmail },
     link_auto_reminders: input.autoReminders,
-    link_notes: { source: "projectkaro-admin" },
-    link_meta: { notify_url: input.notifyUrl, return_url: input.returnUrl },
+    link_notes: { source: "projectkaro-admin", ...(input.notes || {}) },
+    link_meta: {
+      notify_url: input.notifyUrl,
+      return_url: input.returnUrl,
+      ...(input.upiIntent ? { upi_intent: true } : {}),
+      ...(input.paymentMethods && input.paymentMethods.length ? { payment_methods: input.paymentMethods.join(",") } : {}),
+    },
   };
+  if (input.enableInvoice) body.enable_invoice = true;
   if (input.partial) {
     body.link_partial_payments = true;
     body.link_minimum_partial_amount = input.partial.minimum;
@@ -171,4 +189,34 @@ export function newLinkId(): string {
   const rand = crypto.getRandomValues(new Uint8Array(5));
   const tail = Array.from(rand, (n) => alphabet[n % alphabet.length]).join("");
   return `PK-${ymd}-${tail}`;
+}
+
+export interface LinkPayment {
+  id: string;
+  amount: number;
+  time: string;
+  group?: string;
+  method?: any;
+}
+
+/** All successful payments made through a link (via its PAID orders). */
+export async function getLinkPayments(linkId: string): Promise<LinkPayment[]> {
+  // The API only accepts status=ALL (despite docs listing PAID), so filter paid orders here.
+  const orders: any[] = await call(`/links/${encodeURIComponent(linkId)}/orders?status=ALL`);
+  const out: LinkPayment[] = [];
+  for (const o of Array.isArray(orders) ? orders : []) {
+    if (o.order_status !== "PAID") continue;
+    const pays: any[] = await call(`/orders/${encodeURIComponent(o.order_id)}/payments`);
+    for (const p of Array.isArray(pays) ? pays : []) {
+      if (p.payment_status !== "SUCCESS") continue;
+      out.push({
+        id: String(p.cf_payment_id),
+        amount: Number(p.payment_amount),
+        time: p.payment_completion_time || p.payment_time,
+        group: p.payment_group,
+        method: p.payment_method,
+      });
+    }
+  }
+  return out.sort((a, b) => a.time.localeCompare(b.time));
 }

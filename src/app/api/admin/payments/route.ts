@@ -1,8 +1,9 @@
 import { NextResponse } from "next/server";
 import { isAdmin } from "@/lib/server/admin-auth";
-import { cashfreeConfigured, cashfreeMode, createLink, newLinkId } from "@/lib/server/cashfree";
-import { getDb, listPayments, upsertFromLink } from "@/lib/server/payments-store";
+import { PAYMENT_METHODS, cashfreeConfigured, cashfreeMode, createLink, getLink, newLinkId } from "@/lib/server/cashfree";
+import { getDb, listDocumentsByLink, listPayments, upsertFromLink } from "@/lib/server/payments-store";
 import { brandedPayUrl, sendRequestEmail, siteUrl } from "@/lib/server/payments";
+import { track } from "@/lib/server/crm";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -11,12 +12,12 @@ const unauthorized = () => NextResponse.json({ error: "Session expired. Log in a
 
 export async function GET() {
   if (!(await isAdmin())) return unauthorized();
-  const rows = await listPayments();
+  const [rows, docs] = await Promise.all([listPayments(), listDocumentsByLink()]);
   return NextResponse.json({
     mode: cashfreeMode(),
     cashfreeConfigured: cashfreeConfigured(),
     databaseConfigured: Boolean(await getDb()),
-    payments: (rows || []).map((r) => ({ ...r, branded_url: brandedPayUrl(r.link_id) })),
+    payments: (rows || []).map((r) => ({ ...r, branded_url: brandedPayUrl(r.link_id), documents: docs[r.link_id] || [] })),
   });
 }
 
@@ -44,7 +45,7 @@ export async function POST(request: Request) {
   const minimum = Math.round(Number(body.minimumPartial) * 100) / 100;
 
   if (!name || name.length > 100) return NextResponse.json({ error: "Enter the client's name." }, { status: 400 });
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return NextResponse.json({ error: "Enter a valid client email." }, { status: 400 });
+  if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return NextResponse.json({ error: "Enter a valid client email." }, { status: 400 });
   if (!phone) return NextResponse.json({ error: "Enter a valid 10-digit Indian mobile number." }, { status: 400 });
   if (!purpose || purpose.length > 500) return NextResponse.json({ error: "Describe what the payment is for (max 500 characters)." }, { status: 400 });
   if (!(amount >= 1)) return NextResponse.json({ error: "Amount must be at least ₹1." }, { status: 400 });
@@ -62,7 +63,37 @@ export async function POST(request: Request) {
     expiryTime = `${body.expiryDate}T23:59:59+05:30`;
   }
 
-  const linkId = newLinkId();
+  // Custom permalink: projectkaro.com/pay/<slug>. Letters, numbers, - and _ (Cashfree's rule), 3–50 chars.
+  let linkId = newLinkId();
+  const custom = String(body.linkId ?? "").trim();
+  if (custom) {
+    if (!/^[A-Za-z0-9_-]{3,50}$/.test(custom)) {
+      return NextResponse.json({ error: "Link name: 3–50 letters, numbers, hyphens or underscores, no spaces." }, { status: 400 });
+    }
+    try {
+      await getLink(custom);
+      return NextResponse.json({ error: `The link name "${custom}" is already used. Pick another.` }, { status: 409 });
+    } catch (e: any) {
+      if (e?.status !== 404) throw e;
+    }
+    linkId = custom;
+  }
+
+  const allowed = new Set(PAYMENT_METHODS.map((m) => m.code));
+  const paymentMethods = Array.isArray(body.paymentMethods)
+    ? body.paymentMethods.map(String).filter((m: string) => allowed.has(m))
+    : [];
+  if (Array.isArray(body.paymentMethods) && body.paymentMethods.length && !paymentMethods.length) {
+    return NextResponse.json({ error: "Choose at least one valid payment method." }, { status: 400 });
+  }
+
+  const notes: Record<string, string> = {};
+  for (const n of Array.isArray(body.notes) ? body.notes.slice(0, 4) : []) {
+    const k = String(n?.key ?? "").trim().replace(/[^A-Za-z0-9 _-]/g, "").slice(0, 40);
+    const v = String(n?.value ?? "").trim().slice(0, 200);
+    if (k && v && k.toLowerCase() !== "source") notes[k] = v;
+  }
+
   try {
     const link = await createLink({
       linkId,
@@ -71,12 +102,21 @@ export async function POST(request: Request) {
       customer: { name, email, phone },
       partial: partial ? { minimum } : null,
       expiryTime,
-      cashfreeNotify: body.cashfreeNotify !== false,
+      notifySms: body.notifySms ?? body.cashfreeNotify ?? true,
+      notifyEmail: body.notifyEmail ?? body.cashfreeNotify ?? true,
       autoReminders: body.autoReminders !== false,
+      paymentMethods: paymentMethods.length === allowed.size ? [] : paymentMethods,
+      upiIntent: body.upiIntent === true,
+      notes,
+      enableInvoice: body.enableInvoice === true,
       notifyUrl: `${siteUrl()}/api/payments/webhook`,
       returnUrl: `${siteUrl()}/pay/${linkId}?return=1`,
     });
     await upsertFromLink(link, cashfreeMode());
+    await track(
+      { name, email, phone, source: "Payment link", stage: "Quoted" },
+      { type: "link", summary: `Payment link created: ₹${amount.toLocaleString("en-IN")} for "${purpose}"`, ref: link.link_id },
+    );
 
     let emailSent = false;
     let warning: string | null = null;
@@ -100,6 +140,9 @@ export async function POST(request: Request) {
     });
   } catch (e: any) {
     console.error("Create payment link failed:", e);
+    if (/already exists|duplicate/i.test(String(e?.message))) {
+      return NextResponse.json({ error: `The link name "${linkId}" is already used. Pick another.` }, { status: 409 });
+    }
     return NextResponse.json({ error: e?.message || "Could not create the payment link." }, { status: 502 });
   }
 }

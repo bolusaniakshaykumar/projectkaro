@@ -49,8 +49,7 @@ export default function AdminLoginPage() {
   return (
     <div className={styles.loginWrap}>
       <div className={styles.loginCard}>
-        <h1 className={styles.h1}>ProjectKaro Admin</h1>
-        <p className={styles.lead}>Payments and client emails.</p>
+        <h1 className={styles.h1} style={{ marginBottom: "1.5rem" }}>ProjectKaro Admin</h1>
         <Suspense fallback={null}>
           <LoginForm />
         </Suspense>

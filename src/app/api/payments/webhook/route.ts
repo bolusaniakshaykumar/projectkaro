@@ -12,6 +12,12 @@ export const dynamic = "force-dynamic";
  */
 export async function POST(request: Request) {
   const raw = await request.text();
+  if (raw.length > 64 * 1024) return NextResponse.json({ error: "Payload too large" }, { status: 413 });
+  // Reject stale or future-dated deliveries (Cashfree retries fall well inside 3 days).
+  const ts = Number(request.headers.get("x-webhook-timestamp"));
+  if (!ts || Math.abs(Date.now() - ts) > 3 * 24 * 3600 * 1000) {
+    return NextResponse.json({ error: "Stale or invalid timestamp" }, { status: 401 });
+  }
   const ok = await verifyWebhookSignature(
     raw,
     request.headers.get("x-webhook-timestamp"),

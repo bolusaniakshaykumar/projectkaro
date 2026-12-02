@@ -13,4 +13,7 @@ execSync("npx next build", { stdio: "inherit" });
 
 if (process.env.WORKERS_CI === "1") {
   execSync("npx opennextjs-cloudflare build --skipNextBuild", { stdio: "inherit" });
+  // Copy pre-rendered pages into the static assets so they are served without rendering
+  // (static-assets incremental cache, see open-next.config.ts). Local file copy only.
+  execSync("npx opennextjs-cloudflare populateCache local", { stdio: "inherit" });
 }

@@ -1,9 +1,13 @@
-// default open-next.config.ts file created by @opennextjs/cloudflare
 import { defineCloudflareConfig } from "@opennextjs/cloudflare/config";
-// import r2IncrementalCache from "@opennextjs/cloudflare/overrides/incremental-cache/r2-incremental-cache";
+import staticAssetsIncrementalCache from "@opennextjs/cloudflare/overrides/incremental-cache/static-assets-incremental-cache";
 
+/**
+ * Pre-rendered pages are served straight from Workers static assets (zero cost, no rendering per request).
+ * Cache interception answers those requests before the Next.js server is even loaded, which keeps CPU time
+ * low on the Workers free plan (the live site intermittently hit "Error 1102: exceeded resource limits").
+ * The site uses no revalidation, which is what this cache requires.
+ */
 export default defineCloudflareConfig({
-	// For best results consider enabling R2 caching
-	// See https://opennext.js.org/cloudflare/caching for more details
-	// incrementalCache: r2IncrementalCache,
+  incrementalCache: staticAssetsIncrementalCache,
+  enableCacheInterception: true,
 });

@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import { CONTACT_INFO } from "@/lib/constants";
 import { LINK_ID_PATTERN, type CashfreeLink } from "@/lib/server/cashfree";
-import { syncLink } from "@/lib/server/payments";
+import { headers } from "next/headers";
+import { loadForPayPage } from "@/lib/server/payments";
+import { rateLimit } from "@/lib/server/rate-limit";
 import { formatINR, formatIST } from "@/lib/server/mailer";
 import styles from "./pay.module.css";
 
@@ -15,19 +17,30 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
+function maskEmail(e?: string) {
+  if (!e || !e.includes("@")) return "";
+  const [u, d] = e.split("@");
+  return `${u.slice(0, 1)}•••@${d}`;
+}
+
 function maskPhone(p?: string) {
   const d = (p || "").replace(/\D/g, "");
   return d.length >= 4 ? `•••••• ${d.slice(-4)}` : "";
 }
 
-export default async function PayPage({ params, searchParams }: { params: { id: string }; searchParams: { return?: string } }) {
+export default async function PayPage(props: { params: Promise<{ id: string }>; searchParams: Promise<{ return?: string }> }) {
+  const params = await props.params;
+  const searchParams = await props.searchParams;
   const id = decodeURIComponent(params.id || "");
   let link: CashfreeLink | null = null;
   let failed = false;
 
-  if (LINK_ID_PATTERN.test(id)) {
+  const h = await headers();
+  const ip = h.get("cf-connecting-ip") || (h.get("x-forwarded-for") || "").split(",")[0].trim() || "unknown";
+  const allowed = await rateLimit(`pay:${ip}`, 60, 60); // 60 page loads per minute per IP
+  if (allowed && LINK_ID_PATTERN.test(id)) {
     try {
-      link = await syncLink(id, "page");
+      link = await loadForPayPage(id, searchParams?.return === "1");
     } catch (e: any) {
       failed = e?.status !== 404 && e?.status !== 400;
       console.error("Pay page lookup failed:", id, e?.message);
@@ -88,7 +101,10 @@ export default async function PayPage({ params, searchParams }: { params: { id: 
       <>
         <div className={styles.success}>✓</div>
         <h1 className={styles.title}>Payment received</h1>
-        <p className={styles.text}>Thank you{name ? `, ${name}` : ""}. A confirmation has been sent to your email.</p>
+        <p className={styles.text}>
+          Thank you{name ? `, ${name}` : ""}. Your invoice has been emailed
+          {maskEmail(link.customer_details?.customer_email) ? ` to ${maskEmail(link.customer_details?.customer_email)}` : ""}.
+        </p>
         {details}
       </>,
     );
