@@ -35,6 +35,10 @@ export default async function AdminDashboard() {
           <h2>💳 Payments</h2>
           <p>Create Cashfree payment links on projectkaro.com, send them to clients and track who has paid. Invoices go out automatically.</p>
         </Link>
+        <Link href="/admin/certificates" className={styles.tile}>
+          <h2>🎓 Certificates</h2>
+          <p>Make internship completion certificates: details fill in automatically or by hand, with a live preview and a PDF download.</p>
+        </Link>
         <Link href="/admin/emails" className={styles.tile}>
           <h2>✉️ Emails</h2>
           <p>Send branded project start, delivery and custom emails from no-reply@projectkaro.com.</p>
