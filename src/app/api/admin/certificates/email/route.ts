@@ -52,8 +52,10 @@ export async function POST(req: Request) {
       html,
       attachments: [{ filename: certificateFileName(cert.name), content: pdf, contentType: "application/pdf" }],
     });
-  } catch {
-    return NextResponse.json({ error: "The email could not be sent. Check the email settings and try again." }, { status: 502 });
+  } catch (err) {
+    const detail = String((err as { message?: string })?.message || err).replace(/\s+/g, " ").slice(0, 200);
+    console.error("certificate email failed:", detail);
+    return NextResponse.json({ error: `The email could not be sent: ${detail}` }, { status: 502 });
   }
   await markCertificateEmailed(cert.cert_no, to).catch(() => {});
   return NextResponse.json({ ok: true });
