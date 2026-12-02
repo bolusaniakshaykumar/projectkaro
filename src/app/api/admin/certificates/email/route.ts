@@ -10,7 +10,7 @@ export const dynamic = "force-dynamic";
 const EMAIL = /^[^\s@<>"']+@[^\s@<>"']+\.[^\s@<>"']+$/;
 const clean = (v: unknown, max: number) => String(v ?? "").replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g, "").trim().slice(0, max);
 
-export const certificateFileName = (name: string) =>
+const certificateFileName = (name: string) =>
   `ProjectKaro_Internship_Certificate_${name.trim().replace(/[^A-Za-z0-9]+/g, "_").replace(/^_|_$/g, "") || "Certificate"}.pdf`;
 
 /** POST { certNo, to, subject, message }: emails the saved certificate as a PDF from no-reply@projectkaro.com. */
