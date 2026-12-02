@@ -81,3 +81,19 @@ export function codeFor(programme: string) {
   return (w[0] || "XX").slice(0, 2).toUpperCase();
 }
 export const pad3 = (n: number) => String(n).padStart(3, "0");
+
+/** Pre-typed email to the certificate holder; every field of the certificate that matters is filled in. */
+export const DEFAULT_SUBJECT = "Your ProjectKaro Internship Completion Certificate";
+
+export function emailMessage(d: CertificateData) {
+  const first = d.name.trim().split(/\s+/)[0] || "there";
+  const dur = durationWord(d.termStart, d.termEnd);
+  const what = `${dur ? `${dur} ` : ""}${d.programme.trim() || "internship"}`;
+  return [
+    `Hi ${first},`,
+    `Congratulations on completing your ${what} at ProjectKaro${d.distinction ? ", and on doing so with distinction" : ""}. Your certificate of completion is attached to this email as a PDF.`,
+    `Certificate no.: ${d.certNo}. If anyone asks you to verify it, they can write to info@projectkaro.com and quote this number.`,
+    `Thank you for the time and effort you put in during the internship. We wish you every success ahead.`,
+    `Warm regards,\nAkshay Kumar Bolusani\nFounder, ProjectKaro\nwww.projectkaro.com`,
+  ].join("\n\n");
+}

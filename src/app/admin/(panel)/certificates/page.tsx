@@ -5,9 +5,9 @@ import { createPortal } from "react-dom";
 import styles from "../../admin.module.css";
 import { certSans, certSerif } from "@/components/Certificate/fonts";
 import CertificateView from "@/components/Certificate/CertificateView";
-import { bodyParts, DEFAULT_FOCUS, longDate, todayIST, type CertificateData } from "@/components/Certificate/certificate-data";
+import { bodyParts, DEFAULT_FOCUS, DEFAULT_SUBJECT, emailMessage, longDate, todayIST, type CertificateData } from "@/components/Certificate/certificate-data";
 
-type Row = { id: number; cert_no: string; name: string; programme: string; created_at: string; data: CertificateData };
+type Row = { id: number; cert_no: string; name: string; programme: string; created_at: string; emailed_at: string | null; emailed_to: string | null; data: CertificateData };
 type Person = { name: string; email: string };
 
 const blank = (): CertificateData => ({
@@ -48,6 +48,11 @@ export default function CertificatesAdminPage() {
   const [savedNo, setSavedNo] = useState<string | null>(null); // certNo already recorded with exactly this data
   const [filter, setFilter] = useState("");
   const [scale, setScale] = useState(1);
+  const [mail, setMail] = useState({ to: "", subject: DEFAULT_SUBJECT, message: "" });
+  const [mailEdited, setMailEdited] = useState(false);
+  const [mailBusy, setMailBusy] = useState(false);
+  const [mailError, setMailError] = useState<string | null>(null);
+  const [mailNotice, setMailNotice] = useState<string | null>(null);
   const stage = useRef<HTMLDivElement>(null);
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
@@ -95,6 +100,12 @@ export default function CertificatesAdminPage() {
     return () => ro.disconnect();
   }, []);
 
+  // The pre-typed message follows the certificate until it is edited by hand.
+  const autoMessage = emailMessage(form);
+  useEffect(() => {
+    if (!mailEdited) setMail((m) => ({ ...m, message: autoMessage }));
+  }, [autoMessage, mailEdited]);
+
   const touch = () => setSavedNo(null);
   const set = (k: keyof CertificateData) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
     const t = e.target as HTMLInputElement;
@@ -106,6 +117,8 @@ export default function CertificatesAdminPage() {
     if (!name) return;
     touch();
     setForm((f) => ({ ...f, name }));
+    const p = people.find((x) => x.name === name);
+    if (p?.email) setMail((m) => ({ ...m, to: p.email }));
   };
 
   const names = useMemo(() => {
@@ -157,6 +170,7 @@ export default function CertificatesAdminPage() {
     setAutoNumber(false);
     setForm({ ...blank(), ...r.data });
     setSavedNo(r.cert_no);
+    if (r.emailed_to) setMail((m) => ({ ...m, to: r.emailed_to as string }));
     setNotice(null);
     setError(null);
     if (thenPrint) setTimeout(() => printNow(r.name), 200);
@@ -169,6 +183,35 @@ export default function CertificatesAdminPage() {
     setSavedNo(null);
     setNotice(null);
     setError(null);
+  };
+
+  const sendEmail = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setMailError(null);
+    setMailNotice(null);
+    if (!form.name.trim()) return setMailError("Enter the person's name first.");
+    setMailBusy(true);
+    try {
+      if (savedNo !== form.certNo) {
+        const res = await fetch("/api/admin/certificates", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(form) });
+        handle401(res);
+        const d = await res.json().catch(() => ({}));
+        if (!res.ok) return setMailError(d.error || "Could not save the certificate");
+        setSavedNo(form.certNo);
+      }
+      const res = await fetch("/api/admin/certificates/email", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ certNo: form.certNo, ...mail }),
+      });
+      handle401(res);
+      const d = await res.json().catch(() => ({}));
+      if (!res.ok) return setMailError(d.error || "Could not send the email");
+      setMailNotice(`Sent ${form.certNo} to ${mail.to} from no-reply@projectkaro.com, with the PDF attached.`);
+      await load(form.programme, form.issueDate, false);
+    } finally {
+      setMailBusy(false);
+    }
   };
 
   const shown = rows.filter((r) => !filter.trim() || `${r.name} ${r.cert_no} ${r.programme}`.toLowerCase().includes(filter.trim().toLowerCase()));
@@ -314,6 +357,38 @@ export default function CertificatesAdminPage() {
         </p>
       </section>
 
+      <form className={styles.card} onSubmit={sendEmail}>
+        <h2 className={styles.cardTitle}>Email this certificate</h2>
+        <div className={styles.form}>
+          <div className={styles.row}>
+            <div className={styles.field}>
+              <label htmlFor="m-to">Send to</label>
+              <input id="m-to" type="email" value={mail.to} onChange={(e) => setMail((m) => ({ ...m, to: e.target.value }))} maxLength={200} placeholder="name@example.com" required />
+            </div>
+            <div className={styles.field}>
+              <label htmlFor="m-sub">Subject</label>
+              <input id="m-sub" value={mail.subject} onChange={(e) => setMail((m) => ({ ...m, subject: e.target.value }))} maxLength={150} required />
+            </div>
+          </div>
+          <div className={styles.field}>
+            <label htmlFor="m-msg">Message</label>
+            <textarea id="m-msg" rows={14} value={mail.message} onChange={(e) => { setMailEdited(true); setMail((m) => ({ ...m, message: e.target.value })); }} maxLength={4000} required />
+            <span className={styles.hint}>
+              Already written from the details above, and it follows them until you edit it.{" "}
+              {mailEdited && (
+                <button type="button" className={styles.linkBtn} onClick={() => { setMailEdited(false); setMail((m) => ({ ...m, message: autoMessage })); }}>Reset to the pre-typed message</button>
+              )}
+            </span>
+          </div>
+          <p className={styles.hint} style={{ margin: 0 }}>Sent from no-reply@projectkaro.com with the certificate PDF attached. Replies go to contact@projectkaro.com. The certificate is saved first if it isn’t already.</p>
+          {mailError && <div className={styles.err}>{mailError}</div>}
+          {mailNotice && <div className={styles.ok}>{mailNotice}</div>}
+          <div className={styles.actions}>
+            <button type="submit" className={styles.primary} disabled={mailBusy}>{mailBusy ? "Sending…" : "Send email with certificate"}</button>
+          </div>
+        </div>
+      </form>
+
       <section className={styles.card}>
         <div className={styles.headerRow}>
           <h2 className={styles.cardTitle} style={{ margin: 0 }}>Issued certificates ({rows.length})</h2>
@@ -334,7 +409,7 @@ export default function CertificatesAdminPage() {
                   <td data-label="Number">{r.cert_no}</td>
                   <td data-label="Name">{r.name}</td>
                   <td data-label="Programme">{r.programme}</td>
-                  <td data-label="Issued">{longDate(r.data.issueDate)}</td>
+                  <td data-label="Issued">{longDate(r.data.issueDate)}{r.emailed_to && <div className={styles.muted}>Emailed to {r.emailed_to}</div>}</td>
                   <td>
                     <div className={styles.actions}>
                       <button type="button" className={styles.ghost} onClick={() => open(r, true)}>Download PDF</button>

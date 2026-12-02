@@ -11,6 +11,8 @@ export interface CertificateRow {
   name: string;
   programme: string;
   created_at: string;
+  emailed_at: string | null;
+  emailed_to: string | null;
   data: CertificateData;
 }
 
@@ -28,7 +30,9 @@ async function ensure(db: any) {
         name TEXT NOT NULL,
         programme TEXT NOT NULL,
         data TEXT NOT NULL,
-        created_at TEXT NOT NULL
+        created_at TEXT NOT NULL,
+        emailed_at TEXT,
+        emailed_to TEXT
       )`,
     )
     .run();
@@ -43,7 +47,7 @@ export async function listCertificates(limit = 300): Promise<CertificateRow[] | 
   return withDb(async (db) => {
     await ensure(db);
     const { results } = await db.prepare(`SELECT * FROM certificates ORDER BY id DESC LIMIT ?1`).bind(limit).all();
-    return (results as any[]).map((r) => ({ id: r.id, cert_no: r.cert_no, name: r.name, programme: r.programme, created_at: r.created_at, data: JSON.parse(r.data) }));
+    return (results as any[]).map((r) => ({ id: r.id, cert_no: r.cert_no, name: r.name, programme: r.programme, created_at: r.created_at, emailed_at: r.emailed_at ?? null, emailed_to: r.emailed_to ?? null, data: JSON.parse(r.data) }));
   });
 }
 
@@ -80,6 +84,22 @@ export async function createCertificate(data: CertificateData): Promise<Certific
       throw e;
     }
     const row = (await db.prepare(`SELECT * FROM certificates WHERE cert_no = ?1`).bind(data.certNo).first()) as any;
-    return { id: row.id, cert_no: row.cert_no, name: row.name, programme: row.programme, created_at: row.created_at, data };
+    return { id: row.id, cert_no: row.cert_no, name: row.name, programme: row.programme, created_at: row.created_at, emailed_at: null, emailed_to: null, data };
+  });
+}
+
+export async function getCertificate(certNo: string): Promise<CertificateRow | null> {
+  const row = await withDb(async (db) => {
+    await ensure(db);
+    return (await db.prepare(`SELECT * FROM certificates WHERE cert_no = ?1`).bind(certNo).first()) as any;
+  });
+  if (!row) return null;
+  return { id: row.id, cert_no: row.cert_no, name: row.name, programme: row.programme, created_at: row.created_at, emailed_at: row.emailed_at ?? null, emailed_to: row.emailed_to ?? null, data: JSON.parse(row.data) };
+}
+
+export async function markCertificateEmailed(certNo: string, to: string) {
+  await withDb(async (db) => {
+    await ensure(db);
+    await db.prepare(`UPDATE certificates SET emailed_at = ?1, emailed_to = ?2 WHERE cert_no = ?3`).bind(new Date().toISOString(), to, certNo).run();
   });
 }
