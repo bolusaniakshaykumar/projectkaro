@@ -75,3 +75,10 @@ bash tests/payments/run.sh        # needs .dev.vars with TEST keys and CASHFREE_
 Cashfree sandbox, the pay page, forged-webhook rejection, emails. The paid flow (full and part payment,
 receipt exactly once, webhook-only trigger) needs a sandbox payment in a browser:
 open the link's Cashfree URL → Net Banking → TEST Bank → OTP 111000 → SUCCESS.
+
+## Invoices issued by hand (/admin/invoices)
+
+- Type (invoice or receipt), date (defaults to today) and number. Auto number takes the next one in the series for that date's financial year (PK/2026-27/0001, receipts PK-R/2026-27/0001); untick it to type any unused number. A typed number in the PK series moves the counter past it, so auto numbers never clash.
+- Up to 12 line items, optional amount paid (method, UTR, payment date), due date, reference and notes. Status on the PDF: PAID, PART PAID or PAYMENT DUE.
+- Preview PDF never uses up a number. Issue saves it for good, downloads it, and can email it from no-reply@.
+- Every document, from payment links or issued by hand, is listed on the same page with View, Download and Email/Resend. PDFs are rebuilt from the saved data, so they can be downloaded again at any time.

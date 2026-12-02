@@ -212,21 +212,29 @@ export async function getOrCreateDocument(
       .bind(linkId, kind, paidTotal)
       .first();
     if (existing) return existing as DocumentRow;
-    const fy = financialYear(issuedAt);
-    const series = `${kind === "invoice" ? "PK" : "PK-R"}/${fy}`;
-    const row = await db
-      .prepare(`INSERT INTO counters (series, last) VALUES (?1, 1) ON CONFLICT(series) DO UPDATE SET last = last + 1 RETURNING last`)
-      .bind(series)
-      .first();
-    const number = `${series}/${String(Number(row?.last ?? 1)).padStart(4, "0")}`;
-    const data = JSON.stringify(build(number));
-    try {
-      await db
-        .prepare(`INSERT INTO documents (number, kind, link_id, paid_total, data, created_at) VALUES (?1, ?2, ?3, ?4, ?5, ?6)`)
-        .bind(number, kind, linkId, paidTotal, data, new Date().toISOString())
-        .run();
-    } catch {
-      // Lost a race for the same payment: use the row the other request created.
+    const series = documentSeries(kind, issuedAt);
+    // A number typed in by hand can already sit ahead of the counter, so skip any number that is taken.
+    for (let attempt = 0; attempt < 25; attempt++) {
+      const row = await db
+        .prepare(`INSERT INTO counters (series, last) VALUES (?1, 1) ON CONFLICT(series) DO UPDATE SET last = last + 1 RETURNING last`)
+        .bind(series)
+        .first();
+      const number = `${series}/${String(Number(row?.last ?? 1)).padStart(4, "0")}`;
+      const data = JSON.stringify(build(number));
+      try {
+        await db
+          .prepare(`INSERT INTO documents (number, kind, link_id, paid_total, data, created_at) VALUES (?1, ?2, ?3, ?4, ?5, ?6)`)
+          .bind(number, kind, linkId, paidTotal, data, new Date().toISOString())
+          .run();
+        break;
+      } catch {
+        // Either another request created this payment's document (stop), or the number is taken (try the next one).
+        const raced = await db
+          .prepare(`SELECT id FROM documents WHERE link_id = ?1 AND kind = ?2 AND paid_total = ?3`)
+          .bind(linkId, kind, paidTotal)
+          .first();
+        if (raced) break;
+      }
     }
     return (await db
       .prepare(`SELECT * FROM documents WHERE link_id = ?1 AND kind = ?2 AND paid_total = ?3`)
@@ -254,4 +262,103 @@ export async function listDocumentsByLink(): Promise<Record<string, Pick<Documen
 
 export async function markDocumentEmailed(id: number) {
   return withDb((db) => db.prepare(`UPDATE documents SET emailed_at = ?2 WHERE id = ?1`).bind(id, new Date().toISOString()).run());
+}
+
+export function documentSeries(kind: "invoice" | "receipt", issuedAt: string): string {
+  return `${kind === "invoice" ? "PK" : "PK-R"}/${financialYear(issuedAt)}`;
+}
+
+export const DOC_NUMBER_PATTERN = /^[A-Za-z0-9][A-Za-z0-9/._-]{0,39}$/;
+
+/** The number the next auto-numbered document in this series will get (does not reserve it). */
+export async function peekNextNumber(kind: "invoice" | "receipt", issuedAt: string): Promise<string> {
+  const series = documentSeries(kind, issuedAt);
+  const last = await withDb(async (db) => {
+    const c = await db.prepare(`SELECT last FROM counters WHERE series = ?1`).bind(series).first();
+    let n = Number(c?.last ?? 0);
+    // Skip past numbers already used by hand.
+    for (let i = 0; i < 50; i++) {
+      const taken = await db.prepare(`SELECT 1 FROM documents WHERE number = ?1`).bind(`${series}/${String(n + 1).padStart(4, "0")}`).first();
+      if (!taken) break;
+      n++;
+    }
+    return n;
+  });
+  return `${series}/${String(Number(last ?? 0) + 1).padStart(4, "0")}`;
+}
+
+export class DocumentNumberTaken extends Error {}
+
+/**
+ * Saves a document issued by hand from admin. With number = null the next number in the series is used;
+ * with a typed number it must be unused, and the series counter moves past it so auto numbers never clash.
+ */
+export async function createManualDocument(
+  kind: "invoice" | "receipt",
+  number: string | null,
+  issuedAt: string,
+  paidTotal: number,
+  build: (number: string, linkId: string) => object,
+): Promise<DocumentRow | null> {
+  return withDb(async (db) => {
+    const series = documentSeries(kind, issuedAt);
+    let finalNumber = number;
+    if (!finalNumber) {
+      for (let attempt = 0; attempt < 25 && !finalNumber; attempt++) {
+        const row = await db
+          .prepare(`INSERT INTO counters (series, last) VALUES (?1, 1) ON CONFLICT(series) DO UPDATE SET last = last + 1 RETURNING last`)
+          .bind(series)
+          .first();
+        const candidate = `${series}/${String(Number(row?.last ?? 1)).padStart(4, "0")}`;
+        const taken = await db.prepare(`SELECT 1 FROM documents WHERE number = ?1`).bind(candidate).first();
+        if (!taken) finalNumber = candidate;
+      }
+      if (!finalNumber) throw new Error("Could not allocate a document number");
+    }
+    const linkId = `MANUAL-${finalNumber.replace(/[^A-Za-z0-9]+/g, "-")}`;
+    const data = JSON.stringify(build(finalNumber, linkId));
+    try {
+      await db
+        .prepare(`INSERT INTO documents (number, kind, link_id, paid_total, data, created_at) VALUES (?1, ?2, ?3, ?4, ?5, ?6)`)
+        .bind(finalNumber, kind, linkId, paidTotal, data, new Date().toISOString())
+        .run();
+    } catch {
+      throw new DocumentNumberTaken(`${finalNumber} is already used. Pick another number.`);
+    }
+    const m = /^(PK|PK-R)\/(\d{4}-\d{2})\/(\d{1,6})$/.exec(finalNumber);
+    if (number && m) {
+      await db
+        .prepare(`INSERT INTO counters (series, last) VALUES (?1, ?2) ON CONFLICT(series) DO UPDATE SET last = MAX(last, ?2)`)
+        .bind(`${m[1]}/${m[2]}`, Number(m[3]))
+        .run();
+    }
+    return (await db.prepare(`SELECT * FROM documents WHERE number = ?1`).bind(finalNumber).first()) as DocumentRow;
+  });
+}
+
+/** Every invoice and receipt, newest first, with the fields the admin list shows. */
+export async function listAllDocuments(limit = 500) {
+  const rows = await withDb(async (db) => {
+    const { results } = await db.prepare(`SELECT * FROM documents ORDER BY id DESC LIMIT ?1`).bind(limit).all();
+    return results as DocumentRow[];
+  });
+  return (rows || []).map((r) => {
+    let d: any = {};
+    try {
+      d = JSON.parse(r.data);
+    } catch {}
+    return {
+      id: r.id,
+      number: r.number,
+      kind: r.kind,
+      link_id: r.link_id,
+      manual: !!d.manual,
+      issuedAt: d.issuedAt || r.created_at,
+      client: d.customer?.name || "",
+      email: d.customer?.email || "",
+      total: Number(d.total ?? 0),
+      paidTotal: Number(d.paidTotal ?? r.paid_total),
+      emailed_at: r.emailed_at,
+    };
+  });
 }

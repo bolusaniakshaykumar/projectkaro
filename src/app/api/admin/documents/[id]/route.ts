@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { isAdmin } from "@/lib/server/admin-auth";
 import { renderInvoicePdf, type InvoiceData } from "@/lib/server/invoice-pdf";
-import { paymentReceiptEmail, sendMail } from "@/lib/server/mailer";
+import { documentEmail, paymentReceiptEmail, sendMail } from "@/lib/server/mailer";
 import { getDocument, markDocumentEmailed } from "@/lib/server/payments-store";
 import { brandedPayUrl, documentFilename } from "@/lib/server/payments";
 
@@ -45,7 +45,9 @@ export async function POST(request: Request, ctx: Ctx) {
   const data = JSON.parse(doc.data) as InvoiceData;
   if (!data.customer.email) return NextResponse.json({ error: "This client has no email." }, { status: 400 });
   const pdf = await renderInvoicePdf(data);
-  const mail = paymentReceiptEmail({
+  const mail = data.manual
+    ? documentEmail({ name: data.customer.name, kind: data.kind, number: data.number, total: data.total, paidTotal: data.paidTotal, dueDate: data.dueDate })
+    : paymentReceiptEmail({
     name: data.customer.name,
     purpose: data.description,
     linkId: data.linkId,

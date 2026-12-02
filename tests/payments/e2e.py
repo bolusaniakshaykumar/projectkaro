@@ -236,6 +236,56 @@ check("dashboard lists follow-ups due", "Follow-ups due" in dash and "Manual Lea
 check("Lost contacts drop out of follow-ups", "Priya" not in dash)
 check("bad contact id rejected", s.get(B+"/api/admin/crm/abc").status_code==400 and s.get(B+"/api/admin/crm/999999").status_code==404)
 
+# --- H. Invoices issued by hand from admin ---
+inv={"kind":"invoice","autoNumber":True,"date":"2026-12-02","customer":{"name":"Hand Client","email":"hand@example.com","phone":"+91 9000000011"},
+     "items":[{"description":"Website design","qty":1,"rate":20000},{"description":"Hosting setup","qty":2,"rate":2500}],
+     "paid":{"amount":0},"notes":"Bank: HDFC, A/c held by ProjectKaro","sendEmail":True}
+check("manual invoices: logged-out list 401", requests.get(B+"/api/admin/invoices").status_code==401)
+check("manual invoices: logged-out issue 401", requests.post(B+"/api/admin/invoices", json={**inv,"action":"issue"}).status_code==401)
+g=s.get(B+"/api/admin/invoices?kind=invoice&date=2026-12-02").json()
+nxt=g.get("next","")
+check("next number is offered in the PK/2026-27 series", re.match(r"^PK/2026-27/\d{4}$", nxt or ""), nxt)
+r=s.post(B+"/api/admin/invoices", json={**inv,"action":"preview"})
+check("preview returns a PDF", r.status_code==200 and r.content[:4]==b"%PDF", r.status_code)
+pt=pdf_text(r.content)
+check("preview shows both line items, total 25,000 and PAYMENT DUE", "Website design" in pt and "Hosting setup" in pt and "25,000.00" in pt and "PAYMENT DUE" in pt, pt[:400])
+check("preview does not use up the number", s.get(B+"/api/admin/invoices?kind=invoice&date=2026-12-02").json().get("next")==nxt)
+n0=len(mails())
+r=s.post(B+"/api/admin/invoices", json={**inv,"action":"issue"}); d=r.json(); time.sleep(1.5)
+check("issue with auto number takes the offered number", r.status_code==200 and d.get("number")==nxt and d.get("emailed"), d)
+new=mails()[n0:]
+if new:
+    m,att=attachments_of(new[-1])
+    check("manual invoice emailed to the client with the PDF", "hand@example.com" in (m["To"] or "") and att and att[0][1][:4]==b"%PDF" and nxt in (m["Subject"] or ""), (m["To"], m["Subject"]))
+    t=pdf_text(att[0][1]) if att else ""
+    check("manual invoice PDF: number, notes, no Cashfree line, no GST", nxt in t and "Bank: HDFC" in t and "Cashfree" not in t and "GST" not in t, t[:300])
+else:
+    check("manual invoice emailed to the client with the PDF", False, "no mail")
+dl=s.get(B+f"/api/admin/documents/{d.get('id')}?download=1")
+check("issued invoice can be downloaded again later", dl.status_code==200 and dl.content[:4]==b"%PDF" and "attachment" in dl.headers.get("content-disposition",""))
+r=s.post(B+"/api/admin/invoices", json={**inv,"action":"issue","autoNumber":False,"number":nxt,"sendEmail":False})
+check("a used number is refused (409)", r.status_code==409, (r.status_code, r.text[:100]))
+r=s.post(B+"/api/admin/invoices", json={**inv,"action":"issue","autoNumber":False,"number":"PK/2026-27/0500","sendEmail":False,
+        "paid":{"amount":25000,"method":"UPI","reference":"UTR123456","date":"2026-12-02"}})
+check("manual number accepted", r.status_code==200 and r.json().get("number")=="PK/2026-27/0500", r.text[:120])
+check("auto numbering continues after a typed number", s.get(B+"/api/admin/invoices?kind=invoice&date=2026-12-02").json().get("next")=="PK/2026-27/0501")
+pt=pdf_text(s.get(B+f"/api/admin/documents/{r.json().get('id')}").content)
+check("paid manual invoice shows PAID, UPI and the UTR", "PAID" in pt and "UTR123456" in pt and "UPI" in pt, pt[:400])
+check("dates follow the form: March goes to FY 2025-26", s.get(B+"/api/admin/invoices?kind=invoice&date=2026-03-31").json().get("next","").startswith("PK/2025-26/"))
+r=s.post(B+"/api/admin/invoices", json={**inv,"action":"issue","kind":"receipt","paid":{"amount":5000,"method":"Cash"},"sendEmail":False})
+check("manual receipt uses the PK-R series", r.status_code==200 and r.json().get("number","").startswith("PK-R/2026-27/"), r.text[:120])
+bad=[{**inv,"action":"issue","customer":{"name":""}}, {**inv,"action":"issue","items":[]}, {**inv,"action":"issue","date":"2026-13-45"},
+     {**inv,"action":"issue","autoNumber":False,"number":"../../etc"}, {**inv,"action":"issue","paid":{"amount":999999}},
+     {**inv,"action":"issue","items":[{"description":"x","qty":-1,"rate":5}]}, {**inv,"action":"issue","customer":{"name":"a","email":"bad@"}},
+     {**inv,"action":"issue","kind":"receipt","paid":{"amount":0}}]
+check("bad manual-invoice input rejected (400) x8", all(s.post(B+"/api/admin/invoices", json=b).status_code==400 for b in bad))
+lst=s.get(B+"/api/admin/invoices").json().get("documents",[])
+check("one list holds both payment-link and hand-issued documents", any(x["manual"] for x in lst) and any(not x["manual"] for x in lst), len(lst))
+check("resend works for a hand-issued invoice", s.post(B+f"/api/admin/documents/{d.get('id')}", json={"action":"resend"}).status_code==200)
+cl=s.get(B+"/api/admin/crm?q=hand@example.com").json().get("contacts",[])
+check("issuing an invoice records the client in the CRM", len(cl)==1, cl)
+check("admin Invoices page loads", s.get(B+"/admin/invoices").status_code==200)
+
 # --- G. Security ---
 h=requests.get(B+"/").headers
 check("site sends HSTS, nosniff, referrer policy, frame protection", "max-age" in h.get("strict-transport-security","") and h.get("x-content-type-options")=="nosniff" and h.get("referrer-policy") and "frame-ancestors" in h.get("content-security-policy",""), dict(h))

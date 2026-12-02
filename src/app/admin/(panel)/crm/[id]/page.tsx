@@ -65,6 +65,7 @@ export default function ContactPage() {
         </div>
         <div className={styles.actions}>
           <Link className={styles.ghost} href={`/admin/payments?${prefill}`}>Create payment link</Link>
+          <Link className={styles.ghost} href={`/admin/invoices?${prefill}`}>Create invoice</Link>
           {c.email && <Link className={styles.ghost} href={`/admin/emails?${prefill}`}>Send email</Link>}
           {wa && <a className={styles.ghost} href={wa} target="_blank" rel="noopener noreferrer">WhatsApp</a>}
         </div>

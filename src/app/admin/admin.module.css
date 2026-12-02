@@ -116,3 +116,17 @@
 .t_payment { color: #6be29b; } .t_note { color: #ffd54f; } .t_enquiry { color: #aeb2ff; }
 .payList { list-style: none; margin: 0; padding: 0; }
 .payList li { display: flex; flex-direction: column; gap: .15rem; padding: .6rem 0; border-bottom: 1px solid #1e1e2e; font-size: .9rem; }
+
+/* Invoices: line items */
+.itemRow { display: grid; grid-template-columns: 1fr 80px 130px 110px 80px; gap: 8px; align-items: center; margin-bottom: 8px; }
+.itemAmount { text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
+.totalLine { margin: 12px 0 0; text-align: right; font-size: 1.05rem; }
+.totalLine strong { margin-left: 12px; font-size: 1.25rem; }
+@media (max-width: 720px) {
+  .itemRow { grid-template-columns: 1fr 1fr; }
+  .itemRow > :first-child { grid-column: 1 / -1; }
+  .itemAmount { text-align: left; }
+}
+.field select, .itemRow input { background: #181828; border: 1px solid #2a2a3b; border-radius: 8px; padding: .75rem; color: #fff; font-size: 1rem; font-family: inherit; width: 100%; box-sizing: border-box; }
+.field select:focus, .itemRow input:focus { outline: none; border-color: #5b8cff; box-shadow: 0 0 0 3px rgba(91,140,255,.3); }
+.field .check { color: #d7d8e4; }

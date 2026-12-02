@@ -167,3 +167,31 @@ export function adminPaymentAlert(p: {
   );
   return { subject, html };
 }
+
+/** Email for an invoice or receipt issued by hand from admin (no payment link involved). */
+export function documentEmail(p: {
+  name: string;
+  kind: "invoice" | "receipt";
+  number: string;
+  total: number;
+  paidTotal: number;
+  dueDate?: string | null;
+}) {
+  const label = p.kind === "invoice" ? "Invoice" : "Payment receipt";
+  const balance = Math.max(0, Math.round((p.total - p.paidTotal) * 100) / 100);
+  const subject = `${label} ${p.number} | ProjectKaro`;
+  const html = emailShell(
+    `${label} ${escapeHtml(p.number)}`,
+    `<p style="${S.p}">Hi ${escapeHtml(p.name)},</p>
+     <p style="${S.p}">Please find your ${p.kind === "invoice" ? "invoice" : "payment receipt"} attached as a PDF.</p>
+     <div style="${S.box}">
+       <p style="${S.row}"><strong>Number:</strong> <span style="${S.hl}">${escapeHtml(p.number)}</span></p>
+       <p style="${S.row}"><strong>Total:</strong> <span style="${S.hl}">${formatINR(p.total)}</span></p>
+       ${p.paidTotal > 0 ? `<p style="${S.row}"><strong>Paid:</strong> <span style="${S.hl}">${formatINR(p.paidTotal)}</span></p>` : ""}
+       ${balance > 0 ? `<p style="${S.row}"><strong>Balance due:</strong> <span style="${S.hl}">${formatINR(balance)}</span></p>` : ""}
+       ${balance > 0 && p.dueDate ? `<p style="${S.row}"><strong>Due by:</strong> <span style="${S.hl}">${escapeHtml(formatIST(p.dueDate).split(",")[0])}</span></p>` : ""}
+     </div>
+     <p style="${S.p}">If you have any questions about it, just reply to this email.</p>`,
+  );
+  return { subject, html };
+}

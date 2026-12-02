@@ -35,6 +35,18 @@ export interface InvoiceData {
   /** For receipts: the amount received in this payment. */
   paidNow?: number;
   payments: InvoicePayment[];
+  /** Manual documents (issued from admin): several line items, due date, free-text notes. */
+  items?: InvoiceItem[];
+  dueDate?: string; // ISO
+  reference?: string; // shown instead of the payment-link ID
+  notes?: string;
+  manual?: boolean;
+}
+
+export interface InvoiceItem {
+  description: string;
+  qty: number;
+  rate: number;
 }
 
 const INK = rgb(0.063, 0.129, 0.247); // #10213F
@@ -128,10 +140,11 @@ export async function renderInvoicePdf(data: InvoiceData): Promise<Uint8Array> {
   text(isInvoice ? "Invoice" : "Payment receipt", right, H - 78, { font: display, size: isInvoice ? 30 : 24, align: "right" });
 
   // Status pill
-  const status = isInvoice || data.paidTotal >= data.total ? "PAID" : "PART PAID";
+  const status = data.paidTotal >= data.total ? "PAID" : data.paidTotal > 0 ? "PART PAID" : "PAYMENT DUE";
+  const due = status === "PAYMENT DUE";
   const pillW = semi.widthOfTextAtSize(status, 8) + 16;
-  page.drawRectangle({ x: right - pillW, y: H - 104, width: pillW, height: 16, color: GREEN_TINT });
-  text(status, right - 8, H - 99, { font: semi, size: 8, color: GREEN, align: "right" });
+  page.drawRectangle({ x: right - pillW, y: H - 104, width: pillW, height: 16, color: due ? TINT : GREEN_TINT });
+  text(status, right - 8, H - 99, { font: semi, size: 8, color: due ? BLUE : GREEN, align: "right" });
 
   // Meta table under the header
   let y = H - 150;
@@ -139,7 +152,9 @@ export async function renderInvoicePdf(data: InvoiceData): Promise<Uint8Array> {
   const metaCols: [string, string][] = [
     [isInvoice ? "Invoice number" : "Receipt number", data.number],
     ["Date issued", istDate(data.issuedAt)],
-    ["Payment reference", data.linkId],
+    data.dueDate
+      ? ["Due date", istDate(data.dueDate)]
+      : ["Payment reference", data.reference || (data.manual ? "-" : data.linkId)],
   ];
   const colW = (right - M) / 3;
   metaCols.forEach(([k, v], i) => {
@@ -174,14 +189,18 @@ export async function renderInvoicePdf(data: InvoiceData): Promise<Uint8Array> {
   y -= 8;
   rule(y);
   y -= 18;
-  const descLines = wrap(data.description, semi, 10.5, right - M - 190);
-  descLines.forEach((l, i) => text(l, M, y - i * 14, { font: semi, size: 10.5 }));
-  text("1", right - 140, y, { size: 10.5, align: "right" });
-  text(inr(data.total), right, y, { font: semi, size: 10.5, align: "right" });
-  y -= (descLines.length - 1) * 14 + 14;
-  text("Professional services", M, y, { size: 8.5, color: MUTED });
-  y -= 16;
-  rule(y);
+  const items: InvoiceItem[] = data.items?.length ? data.items : [{ description: data.description, qty: 1, rate: data.total }];
+  items.slice(0, 12).forEach((it, idx) => {
+    if (idx > 0) y -= 18;
+    const descLines = wrap(it.description, semi, 10.5, right - M - 190).slice(0, 3);
+    descLines.forEach((l, i) => text(l, M, y - i * 14, { font: semi, size: 10.5 }));
+    text(String(it.qty), right - 140, y, { size: 10.5, align: "right" });
+    text(inr(it.qty * it.rate), right, y, { font: semi, size: 10.5, align: "right" });
+    y -= (descLines.length - 1) * 14 + 14;
+    text(it.qty !== 1 ? `${inr(it.rate)} each` : "Professional services", M, y, { size: 8.5, color: MUTED });
+    y -= 16;
+    rule(y);
+  });
 
   // Totals block (right aligned)
   const tx = right - 220;
@@ -202,7 +221,18 @@ export async function renderInvoicePdf(data: InvoiceData): Promise<Uint8Array> {
   text(inr(balance), right - 8, y, { font: display, size: 12, color: balance > 0 ? BLUE : GREEN, align: "right" });
   y -= 36;
 
+  if (data.notes) {
+    text("Notes", M, y, { font: semi, size: 10 });
+    y -= 14;
+    wrap(data.notes, regular, 9, right - M).slice(0, 4).forEach((l) => {
+      text(l, M, y, { size: 9, color: SOFT });
+      y -= 12;
+    });
+    y -= 16;
+  }
+
   // Payments received
+  if (data.payments.length) {
   text("Payments received", M, y, { font: semi, size: 11 });
   y -= 10;
   rule(y, M, right, 1.5, INK);
@@ -224,12 +254,15 @@ export async function renderInvoicePdf(data: InvoiceData): Promise<Uint8Array> {
     rule(y);
     if (y < 170) break; // stays on one page; more than ~20 instalments is not expected
   }
+  }
 
   // Footer
   const fy = 96;
   rule(fy + 34);
   text(isInvoice ? "Thank you for your business." : "Thank you. This receipt confirms the payment above.", M, fy + 14, { font: semi, size: 10.5 });
-  const foot = "Payments are processed securely by Cashfree Payments. This is a computer-generated document and does not require a signature.";
+  const foot = data.manual
+    ? "This is a computer-generated document and does not require a signature."
+    : "Payments are processed securely by Cashfree Payments. This is a computer-generated document and does not require a signature.";
   wrap(foot, regular, 8.5, right - M).forEach((l, i) => text(l, M, fy - 2 - i * 11, { size: 8.5, color: SOFT }));
   text(`${STUDIO.name} · Udyam ${STUDIO.udyam} · ${STUDIO.email} · ${STUDIO.phone}`, M, 48, { size: 7.5, color: MUTED });
   text(`${data.number}`, right, 48, { size: 7.5, color: MUTED, align: "right" });
