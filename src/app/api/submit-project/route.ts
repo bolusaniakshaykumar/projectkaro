@@ -2,6 +2,27 @@ import { NextResponse } from "next/server";
 import nodemailer from "nodemailer";
 import { track } from "@/lib/server/crm";
 import { clientIp, rateLimit } from "@/lib/server/rate-limit";
+import { escapeHtml } from "@/lib/server/mailer";
+
+/** Form text, trimmed, length-capped, with control characters removed. */
+function field(v: FormDataEntryValue | null, max: number, multiline = false): string {
+  const str = typeof v === "string" ? v : "";
+  const cleaned = multiline ? str.replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g, "") : str.replace(/[\u0000-\u001f\u007f]/g, " ");
+  return cleaned.trim().slice(0, max);
+}
+
+/** Text echoed back to the address someone typed must not carry links (stops the form being used to send phishing). */
+function noLinks(v: string): string {
+  return v.replace(/\b(?:https?:\/\/|www\.)\S+/gi, "[link removed]").replace(/\b[\w-]+(?:\.[\w-]+)*\.(?:com|in|net|org|io|xyz|top|info|app|link|ly|me|co)(?:\/\S*)?\b/gi, "[link removed]");
+}
+
+/** Real PDF / DOC / DOCX files start with these bytes; anything else is refused. */
+function looksLikeDocument(buf: Buffer, ext: string): boolean {
+  if (ext === ".pdf") return buf.subarray(0, 5).toString("latin1") === "%PDF-";
+  if (ext === ".docx") return buf[0] === 0x50 && buf[1] === 0x4b && buf[2] === 0x03 && buf[3] === 0x04;
+  if (ext === ".doc") return buf.subarray(0, 8).equals(Buffer.from([0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1]));
+  return false;
+}
 
 // Node.js runtime (required for nodemailer)
 export const runtime = "nodejs";
@@ -45,25 +66,25 @@ export async function POST(request: Request) {
     }
     const formData = await request.formData();
 
-    const fullName = (formData.get("fullName") as string)?.trim() || "";
-    const email = (formData.get("email") as string)?.trim() || "";
-    const phone = (formData.get("phone") as string)?.trim() || "";
-    const projectTitle = (formData.get("projectTitle") as string)?.trim() || "";
-    const projectType = (formData.get("projectType") as string)?.trim() || "";
-    const message = (formData.get("message") as string)?.trim() || "";
+    const fullName = field(formData.get("fullName"), 100);
+    const email = field(formData.get("email"), 254);
+    const phone = field(formData.get("phone"), 24);
+    const projectTitle = field(formData.get("projectTitle"), 150);
+    const projectType = field(formData.get("projectType"), 80);
+    const message = field(formData.get("message"), 4000, true);
     const abstract = formData.get("abstract") as File | null;
     // Source tracking (UTM + referrer + landing page)
-    const landingPage = (formData.get("landingPage") as string)?.trim() || "";
-    const referrer = (formData.get("referrer") as string)?.trim() || "";
-    const utm_source = (formData.get("utm_source") as string)?.trim() || "";
-    const utm_medium = (formData.get("utm_medium") as string)?.trim() || "";
-    const utm_campaign = (formData.get("utm_campaign") as string)?.trim() || "";
-    const utm_term = (formData.get("utm_term") as string)?.trim() || "";
-    const utm_content = (formData.get("utm_content") as string)?.trim() || "";
+    const landingPage = field(formData.get("landingPage"), 300);
+    const referrer = field(formData.get("referrer"), 300);
+    const utm_source = field(formData.get("utm_source"), 80);
+    const utm_medium = field(formData.get("utm_medium"), 80);
+    const utm_campaign = field(formData.get("utm_campaign"), 120);
+    const utm_term = field(formData.get("utm_term"), 120);
+    const utm_content = field(formData.get("utm_content"), 120);
     const sourceLine = [utm_source, utm_medium, utm_campaign, utm_term, utm_content].filter(Boolean).join(" / ") || "direct / organic";
     // WhatsApp quick-chat link for instant follow-up
     const waNumber = phone.replace(/\D/g, "");
-    const waLink = waNumber ? `https://wa.me/${waNumber}?text=${encodeURIComponent(`Hi ${fullName}, this is Team ProjectKaro. We received your project enquiry and will share your detailed quote within 24 hours.`)}` : "";
+    const waLink = waNumber ? `https://wa.me/${waNumber}?text=${encodeURIComponent(`Hi ${fullName}, this is Team ProjectKaro. We received your project enquiry and will share your detailed quote soon.`)}` : "";
 
     // Server-side validation
     if (!fullName) {
@@ -107,7 +128,12 @@ export async function POST(request: Request) {
         return NextResponse.json({ error: fileError }, { status: 400 });
       }
       buffer = Buffer.from(await abstract.arrayBuffer());
-      fileName = abstract.name || "abstract.pdf";
+      const ext = getExtension(abstract.name);
+      if (!looksLikeDocument(buffer, ext)) {
+        return NextResponse.json({ error: "That file does not look like a real PDF or Word document." }, { status: 400 });
+      }
+      // Safe attachment name: letters, numbers, dot, dash, underscore and spaces only.
+      fileName = (abstract.name || "abstract.pdf").replace(/[^\w .-]/g, "_").replace(/\s+/g, " ").slice(0, 80) || `abstract${ext}`;
     }
 
     // CRM: every valid enquiry becomes (or updates) a contact, before email sending can fail.
@@ -190,21 +216,21 @@ export async function POST(request: Request) {
         `</td></tr>`,
         `<tr><td style="padding:0 24px 16px">`,
         `<div style="background:#181828;border:1px solid #2a2a3b;border-radius:8px;padding:16px">`,
-        `<p style="margin:0 0 8px;color:#9fa1b6"><strong>Full Name:</strong> <span style="color:#eaeaf0">${fullName}</span></p>`,
-        `<p style="margin:0 0 8px;color:#9fa1b6"><strong>Email:</strong> <span style="color:#eaeaf0">${email}</span></p>`,
-        `<p style="margin:0 0 8px;color:#9fa1b6"><strong>Phone:</strong> <span style="color:#eaeaf0">${phone}</span></p>`,
-        waLink ? `<p style="margin:0 0 12px"><a href="${waLink}" style="display:inline-block;background:#25D366;color:#0b0b12;font-weight:700;font-size:14px;text-decoration:none;padding:10px 18px;border-radius:8px">Chat on WhatsApp now</a></p>` : ``,
-        `<p style="margin:0;color:#9fa1b6"><strong>Project Title:</strong> <span style="color:#eaeaf0">${projectTitle || "Not specified"}</span></p>`,
-`<p style="margin:0;color:#9fa1b6"><strong>Project Type:</strong> <span style="color:#eaeaf0">${projectType || "Not specified"}</span></p>`,
-        `<p style="margin:8px 0 0;color:#9fa1b6;font-size:13px"><strong>Source:</strong> <span style="color:#eaeaf0">${sourceLine}</span>${landingPage ? ` &nbsp;|&nbsp; <strong>Page:</strong> <span style="color:#eaeaf0">${landingPage}</span>` : ``}${referrer ? ` &nbsp;|&nbsp; <strong>Referrer:</strong> <span style="color:#eaeaf0">${referrer.replace(/</g, "&lt;")}</span>` : ``}</p>`,
+        `<p style="margin:0 0 8px;color:#9fa1b6"><strong>Full Name:</strong> <span style="color:#eaeaf0">${escapeHtml(fullName)}</span></p>`,
+        `<p style="margin:0 0 8px;color:#9fa1b6"><strong>Email:</strong> <span style="color:#eaeaf0">${escapeHtml(email)}</span></p>`,
+        `<p style="margin:0 0 8px;color:#9fa1b6"><strong>Phone:</strong> <span style="color:#eaeaf0">${escapeHtml(phone)}</span></p>`,
+        waLink ? `<p style="margin:0 0 12px"><a href="${escapeHtml(waLink)}" style="display:inline-block;background:#25D366;color:#0b0b12;font-weight:700;font-size:14px;text-decoration:none;padding:10px 18px;border-radius:8px">Chat on WhatsApp now</a></p>` : ``,
+        `<p style="margin:0;color:#9fa1b6"><strong>Project Title:</strong> <span style="color:#eaeaf0">${escapeHtml(projectTitle || "Not specified")}</span></p>`,
+`<p style="margin:0;color:#9fa1b6"><strong>Project Type:</strong> <span style="color:#eaeaf0">${escapeHtml(projectType || "Not specified")}</span></p>`,
+        `<p style="margin:8px 0 0;color:#9fa1b6;font-size:13px"><strong>Source:</strong> <span style="color:#eaeaf0">${escapeHtml(sourceLine)}</span>${landingPage ? ` &nbsp;|&nbsp; <strong>Page:</strong> <span style="color:#eaeaf0">${escapeHtml(landingPage)}</span>` : ``}${referrer ? ` &nbsp;|&nbsp; <strong>Referrer:</strong> <span style="color:#eaeaf0">${escapeHtml(referrer)}</span>` : ``}</p>`,
         `</div>`,
         `</td></tr>`,
         `<tr><td style="padding:0 24px 16px">`,
         `<p style="margin:0;color:#d5d6e6;font-size:15px">Message / Description:</p>`,
-        `<pre style="white-space:pre-wrap;background:#181828;border:1px solid #2a2a3b;border-radius:8px;padding:12px;color:#eaeaf0;font-size:14px;line-height:1.5;margin:8px 0 0">${(message || "Not provided").replace(/</g, "&lt;")}</pre>`,
+        `<pre style="white-space:pre-wrap;background:#181828;border:1px solid #2a2a3b;border-radius:8px;padding:12px;color:#eaeaf0;font-size:14px;line-height:1.5;margin:8px 0 0">${escapeHtml(message || "Not provided")}</pre>`,
         `</td></tr>`,
         buffer ? `<tr><td style="padding:0 24px 24px">
-        <p style="margin:0;color:#9fa1b6;font-size:13px">Attachment: ${fileName}</p>
+        <p style="margin:0;color:#9fa1b6;font-size:13px">Attachment: ${escapeHtml(fileName)}</p>
         </td></tr>` : "",
         `</table>`,
         `</td></tr>`,
@@ -229,20 +255,20 @@ export async function POST(request: Request) {
       `<p style="margin:0 0 16px;color:#b5b6c6;font-size:15px">From Team ProjectKaro</p>`,
       `</td></tr>`,
       `<tr><td style="padding:0 24px 16px">`,
-      `<p style="margin:0;color:#d5d6e6;font-size:15px;line-height:1.6">We’ve received your project submission and will get back to you within <strong>24 hours</strong>. Below is a summary of what you sent us:</p>`,
+      `<p style="margin:0;color:#d5d6e6;font-size:15px;line-height:1.6">We’ve received your project submission and will get back to you with a detailed quote. Below is a summary of what you sent us:</p>`,
       `</td></tr>`,
       `<tr><td style="padding:0 24px 16px">`,
       `<div style="background:#181828;border:1px solid #2a2a3b;border-radius:8px;padding:16px">`,
-      `<p style="margin:0 0 8px;color:#9fa1b6"><strong>Full Name:</strong> <span style="color:#eaeaf0">${fullName}</span></p>`,
-      `<p style="margin:0 0 8px;color:#9fa1b6"><strong>Email:</strong> <span style="color:#eaeaf0">${email}</span></p>`,
-      `<p style="margin:0 0 8px;color:#9fa1b6"><strong>Phone:</strong> <span style="color:#eaeaf0">${phone}</span></p>`,
-      `<p style="margin:0 8px 0;color:#9fa1b6"><strong>Project Title:</strong> <span style="color:#eaeaf0">${projectTitle || "Not specified"}</span></p>`,
-`<p style="margin:8px 0 0;color:#9fa1b6"><strong>Project Type:</strong> <span style="color:#eaeaf0">${projectType || "Not specified"}</span></p>`,
+      `<p style="margin:0 0 8px;color:#9fa1b6"><strong>Full Name:</strong> <span style="color:#eaeaf0">${escapeHtml(noLinks(fullName))}</span></p>`,
+      `<p style="margin:0 0 8px;color:#9fa1b6"><strong>Email:</strong> <span style="color:#eaeaf0">${escapeHtml(email)}</span></p>`,
+      `<p style="margin:0 0 8px;color:#9fa1b6"><strong>Phone:</strong> <span style="color:#eaeaf0">${escapeHtml(phone)}</span></p>`,
+      `<p style="margin:0 8px 0;color:#9fa1b6"><strong>Project Title:</strong> <span style="color:#eaeaf0">${escapeHtml(noLinks(projectTitle) || "Not specified")}</span></p>`,
+`<p style="margin:8px 0 0;color:#9fa1b6"><strong>Project Type:</strong> <span style="color:#eaeaf0">${escapeHtml(noLinks(projectType) || "Not specified")}</span></p>`,
       `</div>`,
       `</td></tr>`,
       `<tr><td style="padding:0 24px 16px">`,
       `<p style="margin:0;color:#d5d6e6;font-size:15px">Message / Description:</p>`,
-      `<pre style="white-space:pre-wrap;background:#181828;border:1px solid #2a2a3b;border-radius:8px;padding:12px;color:#eaeaf0;font-size:14px;line-height:1.5;margin:8px 0 0">${(message || "Not provided").replace(/</g, "&lt;")}</pre>`,
+      `<pre style="white-space:pre-wrap;background:#181828;border:1px solid #2a2a3b;border-radius:8px;padding:12px;color:#eaeaf0;font-size:14px;line-height:1.5;margin:8px 0 0">${escapeHtml(noLinks(message) || "Not provided")}</pre>`,
       `</td></tr>`,
       `<tr><td style="padding:0 24px 24px">`,
       `<p style="margin:0;color:#9fa1b6;font-size:14px">If you need to add more details, simply reply to this email or contact us at <a href="mailto:contact@projectkaro.com" style="color:#8d93ff">contact@projectkaro.com</a>.</p>`,

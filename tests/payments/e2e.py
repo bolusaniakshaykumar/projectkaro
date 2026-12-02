@@ -284,6 +284,37 @@ check("one list holds both payment-link and hand-issued documents", any(x["manua
 check("resend works for a hand-issued invoice", s.post(B+f"/api/admin/documents/{d.get('id')}", json={"action":"resend"}).status_code==200)
 cl=s.get(B+"/api/admin/crm?q=hand@example.com").json().get("contacts",[])
 check("issuing an invoice records the client in the CRM", len(cl)==1, cl)
+
+# advance + balance on one invoice
+r=s.post(B+"/api/admin/invoices", json={**inv,"action":"issue","sendEmail":False,"payments":[
+    {"amount":10000,"method":"UPI","reference":"UTRADV1","date":"2026-11-20"},{"amount":15000,"method":"Bank transfer","reference":"UTRBAL2","date":"2026-12-01"}]})
+pt=pdf_text(s.get(B+f"/api/admin/documents/{r.json().get('id')}").content) if r.ok else ""
+check("invoice with advance + balance lists both payments and shows PAID", "UTRADV1" in pt and "UTRBAL2" in pt and "PAID" in pt and "PART" not in pt, pt[:500])
+check("payment dates show the date only, no time", "20 Nov 2026" in pt and not re.search(r"20 Nov 2026,\s*\d", pt) and " pm" not in pt and " am" not in pt, pt[:500])
+check("payments adding up to more than the total rejected", s.post(B+"/api/admin/invoices", json={**inv,"action":"issue","payments":[{"amount":20000},{"amount":6000}]}).status_code==400)
+# record the balance later against an unpaid hand-issued invoice
+r=s.post(B+"/api/admin/invoices", json={**inv,"action":"issue","sendEmail":False,"payments":[{"amount":10000,"method":"UPI","reference":"ADV-A"}]}); iid=r.json().get("id"); inum=r.json().get("number")
+n0=len(mails())
+r=s.post(B+f"/api/admin/documents/{iid}", json={"action":"record-payment","amount":15000,"date":"2026-12-02","method":"Bank transfer","reference":"BAL-B","sendEmail":True}); d2=r.json(); time.sleep(1.5)
+check("record payment on a hand-issued invoice issues a receipt", r.status_code==200 and (d2.get("receipt") or {}).get("number","").startswith("PK-R/") and d2.get("balance")==0, d2)
+pt=pdf_text(s.get(B+f"/api/admin/documents/{iid}").content)
+check("the invoice keeps its number and now shows both payments, PAID", inum in pt and "ADV-A" in pt and "BAL-B" in pt and "PAID" in pt and "PART" not in pt, pt[:500])
+rp=pdf_text(s.get(B+f"/api/admin/documents/{(d2.get('receipt') or {}).get('id')}").content)
+check("receipt names the invoice it was paid against", "Against invoice" in rp and inum in rp and "15,000.00" in rp, rp[:400])
+new=mails()[n0:]
+if new:
+    m,att=attachments_of(new[-1])
+    check("fully paid: email carries the receipt and the PAID invoice", len(att)==2, [a[0] for a in att])
+else: check("fully paid: email carries the receipt and the PAID invoice", False, "no mail")
+check("cannot record more once fully paid", s.post(B+f"/api/admin/documents/{iid}", json={"action":"record-payment","amount":1}).status_code==400)
+r=s.post(B+"/api/admin/invoices", json={**inv,"action":"issue","sendEmail":False}); jid=r.json().get("id")
+check("cannot record more than the balance", s.post(B+f"/api/admin/documents/{jid}", json={"action":"record-payment","amount":999999}).status_code==400)
+check("cannot record a payment on a payment-link invoice", s.post(B+f"/api/admin/documents/{d.get('id')}".replace(str(d.get('id')), str([x for x in s.get(B+'/api/admin/invoices').json()['documents'] if not x['manual'] and x['kind']=='invoice'][0]['id'])), json={"action":"record-payment","amount":1}).status_code==400)
+import concurrent.futures as _cf
+with _cf.ThreadPoolExecutor(2) as ex:
+    codes=list(ex.map(lambda _: s.post(B+f"/api/admin/documents/{jid}", json={"action":"record-payment","amount":5000}).status_code, range(2)))
+after=[x for x in s.get(B+"/api/admin/invoices").json()["documents"] if x["id"]==jid][0]["paidTotal"]
+check("two Record payment calls at once never lose or corrupt the total", sorted(codes) in ([200,409],[200,200]) and (after==5000 or (codes==[200,200] and after==10000)) and after in (5000,10000), (codes, after))
 check("admin Invoices page loads", s.get(B+"/admin/invoices").status_code==200)
 
 # --- G. Security ---
@@ -310,8 +341,25 @@ old=str(int(time.time()*1000)-5*24*3600*1000)
 check("stale webhook (5 days old, validly signed) rejected", hook("PK-261201-UP7MW", ts=old).status_code==401)
 big=json.dumps({"data":{"link_id":"x"*70000},"type":"PAYMENT_LINK_EVENT"}); t2=str(int(time.time()*1000))
 check("oversized webhook rejected (413)", requests.post(B+"/api/payments/webhook", data=big, headers={"x-webhook-timestamp":t2,"x-webhook-signature":sign(big,t2)}).status_code==413)
+n0=len(mails())
+r=requests.post(B+"/api/submit-project", data={"fullName":'Ravi <a href="https://evil.example/pay">Pay now</a>',"email":"victim@example.com","phone":"+91 9000000003","projectType":"Website","projectTitle":"Visit www.evil-pay.com today","message":"<img src=x onerror=alert(1)> go to https://evil.example/login"})
+time.sleep(1.5)
+got=[attachments_of(x)[0] for x in mails()[n0:]]
+vict=[m for m in got if "victim@example.com" in (m["To"] or "")]
+vb=vict[0].get_body(('html',)).get_content() if vict else ""
+check("quote form: confirmation email to the typed address carries no HTML or links", r.status_code==200 and vict and "<a href=\"https://evil" not in vb and "evil.example" not in vb and "evil-pay.com" not in vb and "<img src=x" not in vb and "[link removed]" in vb, (r.status_code, vb[:300]))
+adm=[m for m in got if "victim@example.com" not in (m["To"] or "")]
+ab=adm[0].get_body(('html',)).get_content() if adm else ""
+check("quote form: team email escapes the submitted HTML", adm and "<img src=x" not in ab and "&lt;img" in ab and "<a href=\"https://evil" not in ab, ab[:200])
+check("quote form: no '24 hours' promise in the confirmation", "24 hours" not in vb)
+fake=("abstract.pdf", b"MZ\x90\x00 this is an exe renamed to pdf", "application/pdf")
+r=requests.post(B+"/api/submit-project", data={"fullName":"File Tester","email":"f@example.com","phone":"+91 9000000004","projectType":"Website"}, files={"abstract":fake})
+check("quote form: a renamed non-PDF file is refused", r.status_code==400 and "PDF" in r.text, (r.status_code, r.text[:100]))
 codes=[requests.post(B+"/api/submit-project", data={"fullName":"Spam Bot","email":f"s{i}@example.com","phone":"+91 9000000002","projectType":"x"}).status_code for i in range(6)]
 check("quote form spam limit kicks in (429 within the window)", 429 in codes, codes)
+r=requests.get(B+"/pricing", headers={"Host":"www.projectkaro.com"}, allow_redirects=False)
+check("www.projectkaro.com redirects permanently to projectkaro.com (same path)", r.status_code in (301,308) and r.headers.get("location")=="https://projectkaro.com/pricing", (r.status_code, r.headers.get("location")))
+check("projectkaro.com itself is not redirected", requests.get(B+"/pricing", allow_redirects=False).status_code==200)
 codes=[requests.post(B+"/api/admin/login", json={"password":"wrong"}).status_code for i in range(9)]
 check("login locks out after 8 wrong passwords (429)", codes[-1]==429 and codes[0]==401, codes)
 check("locked out even with the right password", requests.post(B+"/api/admin/login", json={"password":PW}).status_code==429)

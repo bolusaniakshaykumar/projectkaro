@@ -39,6 +39,7 @@ export interface InvoiceData {
   items?: InvoiceItem[];
   dueDate?: string; // ISO
   reference?: string; // shown instead of the payment-link ID
+  againstInvoice?: string; // receipts recorded against a hand-issued invoice
   notes?: string;
   manual?: boolean;
 }
@@ -152,10 +153,12 @@ export async function renderInvoicePdf(data: InvoiceData): Promise<Uint8Array> {
   const metaCols: [string, string][] = [
     [isInvoice ? "Invoice number" : "Receipt number", data.number],
     ["Date issued", istDate(data.issuedAt)],
-    data.dueDate
+    data.againstInvoice
+      ? ["Against invoice", data.againstInvoice]
+      : data.dueDate && data.paidTotal < data.total
       ? ["Due date", istDate(data.dueDate)]
-      : ["Payment reference", data.reference || (data.manual ? "-" : data.linkId)],
-  ];
+      : ["Payment reference", data.reference || (data.manual ? "" : data.linkId)],
+  ].filter(([, v]) => v) as [string, string][];
   const colW = (right - M) / 3;
   metaCols.forEach(([k, v], i) => {
     const x = M + i * colW;
@@ -246,7 +249,7 @@ export async function renderInvoicePdf(data: InvoiceData): Promise<Uint8Array> {
   rule(y);
   for (const p of data.payments) {
     y -= 16;
-    text(istDate(p.time, true), pcols[0], y, { size: 9 });
+    text(istDate(p.time), pcols[0], y, { size: 9 });
     text(wrap(p.method, regular, 9, 140)[0] ?? "", pcols[1], y, { size: 9 });
     text(p.id, pcols[2], y, { size: 9, color: SOFT });
     text(inr(p.amount), pcols[3], y, { size: 9, font: semi, align: "right" });

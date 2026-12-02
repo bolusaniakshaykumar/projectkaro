@@ -81,20 +81,22 @@ function parse(body: any): Parsed | string {
   const total = round2(items.reduce((s, i) => s + i.qty * i.rate, 0));
   if (total <= 0) return "The total must be more than zero.";
 
-  const paidAmount = round2(Number(body?.paid?.amount ?? 0) || 0);
-  if (paidAmount < 0 || paidAmount > total) return "Amount paid must be between 0 and the total.";
-  if (kind === "receipt" && paidAmount <= 0) return "A receipt needs the amount received.";
-  const payments = [];
-  if (paidAmount > 0) {
-    const paidAt = body?.paid?.date ? istNoon(String(body.paid.date)) : issuedAt;
+  // Payments already received: one row per payment (advance, balance, ...). `paid` is the older single-row form.
+  const rawPays: any[] = Array.isArray(body?.payments) ? body.payments : body?.paid ? [body.paid] : [];
+  if (rawPays.length > 10) return "Add up to 10 payments.";
+  const payments: { id: string; time: string; method: string; amount: number }[] = [];
+  for (const p of rawPays) {
+    const amount = round2(Number(p?.amount ?? 0) || 0);
+    if (amount === 0) continue;
+    if (amount < 0) return "Payment amounts cannot be negative.";
+    const paidAt = p?.date ? istNoon(String(p.date)) : issuedAt;
     if (!paidAt) return "Enter a valid payment date.";
-    payments.push({
-      id: clean(body?.paid?.reference, 60) || "-",
-      time: paidAt,
-      method: clean(body?.paid?.method, 60) || "Bank transfer",
-      amount: paidAmount,
-    });
+    payments.push({ id: clean(p?.reference, 60) || "-", time: paidAt, method: clean(p?.method, 60) || "Bank transfer", amount });
   }
+  payments.sort((a, b) => a.time.localeCompare(b.time));
+  const paidAmount = round2(payments.reduce((t, p) => t + p.amount, 0));
+  if (paidAmount > total) return "Payments add up to more than the total.";
+  if (kind === "receipt" && paidAmount <= 0) return "A receipt needs the amount received.";
 
   return {
     number,
@@ -109,7 +111,7 @@ function parse(body: any): Parsed | string {
       items,
       total,
       paidTotal: paidAmount,
-      paidNow: kind === "receipt" ? paidAmount : undefined,
+      paidNow: kind === "receipt" ? payments[payments.length - 1]?.amount : undefined,
       payments,
       reference: clean(body?.reference, 60) || undefined,
       notes: clean(body?.notes, 500) || undefined,

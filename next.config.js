@@ -57,6 +57,13 @@ const nextConfig = {
   },
   async redirects() {
     return [
+      // One host for search engines: www.projectkaro.com -> projectkaro.com (same path).
+      {
+        source: "/:path*",
+        has: [{ type: "host", value: "www.projectkaro.com" }],
+        destination: "https://projectkaro.com/:path*",
+        permanent: true,
+      },
       {
         source: "/emailonly",
         destination: "/admin/emails",

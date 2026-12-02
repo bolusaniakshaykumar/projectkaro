@@ -362,3 +362,17 @@ export async function listAllDocuments(limit = 500) {
     };
   });
 }
+
+/**
+ * Saves new data for a document only if nobody changed its paid total in the meantime,
+ * so a double-clicked "Record payment" cannot add the same payment twice.
+ */
+export async function updateDocumentIfUnchanged(id: number, expectedPaidTotal: number, paidTotal: number, data: object): Promise<boolean> {
+  const res = await withDb((db) =>
+    db
+      .prepare(`UPDATE documents SET data = ?1, paid_total = ?2 WHERE id = ?3 AND paid_total = ?4`)
+      .bind(JSON.stringify(data), paidTotal, id, expectedPaidTotal)
+      .run(),
+  );
+  return Number((res as any)?.meta?.changes ?? 0) === 1;
+}

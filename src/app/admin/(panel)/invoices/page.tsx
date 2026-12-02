@@ -17,6 +17,8 @@ type Doc = {
   emailed_at: string | null;
 };
 type Item = { description: string; qty: string; rate: string };
+type Pay = { amount: string; method: string; reference: string; date: string };
+const blankPay = (): Pay => ({ amount: "", method: "Bank transfer", reference: "", date: "" });
 
 const inr = (n: number) => new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 2 }).format(n);
 const istDay = (iso?: string | null) => (iso ? new Date(iso).toLocaleDateString("en-IN", { timeZone: "Asia/Kolkata", dateStyle: "medium" }) : "");
@@ -33,10 +35,7 @@ const blank = () => ({
   email: "",
   phone: "",
   items: [{ description: "", qty: "1", rate: "" }] as Item[],
-  paidAmount: "",
-  paidMethod: "Bank transfer",
-  paidReference: "",
-  paidDate: "",
+  payments: [blankPay()] as Pay[],
   reference: "",
   notes: "",
   sendEmail: true,
@@ -51,6 +50,8 @@ export default function InvoicesAdminPage() {
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [filter, setFilter] = useState("");
+  const [recording, setRecording] = useState<number | null>(null);
+  const [rec, setRec] = useState({ amount: "", date: todayIST(), method: "Bank transfer", reference: "", sendEmail: true });
 
   const handle401 = (res: Response) => {
     if (res.status === 401) window.location.href = "/admin/login?next=/admin/invoices";
@@ -87,7 +88,9 @@ export default function InvoicesAdminPage() {
     () => Math.round(form.items.reduce((s, it) => s + (Number(it.qty) || 0) * (Number(it.rate) || 0), 0) * 100) / 100,
     [form.items],
   );
-  const paid = Number(form.paidAmount) || 0;
+  const paid = Math.round(form.payments.reduce((t, p) => t + (Number(p.amount) || 0), 0) * 100) / 100;
+  const setPay = (i: number, k: keyof Pay, v: string) =>
+    setForm((f) => ({ ...f, payments: f.payments.map((p, j) => (j === i ? { ...p, [k]: v } : p)) }));
   const balance = Math.max(0, Math.round((total - paid) * 100) / 100);
 
   const payload = (action: "preview" | "issue") => ({
@@ -99,7 +102,9 @@ export default function InvoicesAdminPage() {
     dueDate: form.kind === "invoice" && balance > 0 ? form.dueDate || undefined : undefined,
     customer: { name: form.name, email: form.email, phone: form.phone },
     items: form.items.map((it) => ({ description: it.description, qty: Number(it.qty), rate: Number(it.rate) })),
-    paid: { amount: paid, method: form.paidMethod, reference: form.paidReference, date: form.paidDate || undefined },
+    payments: form.payments
+      .filter((p) => Number(p.amount) > 0)
+      .map((p) => ({ amount: Number(p.amount), method: p.method, reference: p.reference, date: p.date || undefined })),
     reference: form.reference,
     notes: form.notes,
     sendEmail: form.sendEmail && !!form.email,
@@ -169,6 +174,33 @@ export default function InvoicesAdminPage() {
       const d = await res.json().catch(() => ({}));
       if (!res.ok) return setError(d.error || "Could not resend");
       setNotice(`${doc.number} emailed to ${doc.email}.`);
+      load(form.kind, form.date);
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  const recordPayment = async (doc: Doc) => {
+    setBusy(`rec-${doc.id}`);
+    setNotice(null);
+    setError(null);
+    try {
+      const res = await fetch(`/api/admin/documents/${doc.id}`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ action: "record-payment", ...rec, amount: Number(rec.amount), sendEmail: rec.sendEmail && !!doc.email }),
+      });
+      handle401(res);
+      const d = await res.json().catch(() => ({}));
+      if (!res.ok) return setError(d.error || "Could not record the payment");
+      setNotice(
+        `Recorded ${inr(Number(rec.amount))} on ${doc.number}.` +
+          (d.receipt ? ` Receipt ${d.receipt.number} issued.` : "") +
+          (d.emailed ? ` Emailed to ${doc.email}.` : "") +
+          (d.balance > 0 ? ` Balance ${inr(d.balance)}.` : " Fully paid."),
+      );
+      setRecording(null);
+      setRec({ amount: "", date: todayIST(), method: "Bank transfer", reference: "", sendEmail: true });
       load(form.kind, form.date);
     } finally {
       setBusy(null);
@@ -278,36 +310,28 @@ export default function InvoicesAdminPage() {
           </fieldset>
 
           <fieldset className={styles.fieldset}>
-            <legend className={styles.label}>Payment received {form.kind === "invoice" ? "(leave 0 if unpaid)" : ""}</legend>
-            <div className={styles.row}>
-              <div className={styles.field}>
-                <label htmlFor="paid">Amount paid (₹)</label>
-                <input id="paid" type="number" min={0} max={total || undefined} step="0.01" required={form.kind === "receipt"} value={form.paidAmount} onChange={set("paidAmount")} placeholder="0" />
-                <span className={styles.hint}>
-                  {paid >= total && total > 0 ? "Marked PAID." : paid > 0 ? `Marked PART PAID. Balance ${inr(balance)}.` : "Marked PAYMENT DUE."}
-                </span>
+            <legend className={styles.label}>Payments received {form.kind === "invoice" ? "(leave empty if unpaid)" : ""}</legend>
+            {form.payments.map((p, i) => (
+              <div key={i} className={styles.payRow}>
+                <input aria-label={`Payment ${i + 1} amount in rupees`} type="number" min={0} step="0.01" placeholder="Amount (₹)" value={p.amount} onChange={(e) => setPay(i, "amount", e.target.value)} />
+                <input aria-label={`Payment ${i + 1} date`} type="date" value={p.date || form.date} onChange={(e) => setPay(i, "date", e.target.value)} />
+                <select aria-label={`Payment ${i + 1} method`} value={p.method} onChange={(e) => setPay(i, "method", e.target.value)}>
+                  {METHODS.map((m) => <option key={m}>{m}</option>)}
+                </select>
+                <input aria-label={`Payment ${i + 1} transaction ID`} maxLength={60} placeholder="UTR / transaction ID" value={p.reference} onChange={(e) => setPay(i, "reference", e.target.value)} />
+                {form.payments.length > 1 ? (
+                  <button type="button" className={styles.ghost} onClick={() => setForm((f) => ({ ...f, payments: f.payments.filter((_, j) => j !== i) }))}>Remove</button>
+                ) : <span />}
               </div>
-              {paid > 0 && (
-                <div className={styles.field}>
-                  <label htmlFor="pmethod">Method</label>
-                  <select id="pmethod" value={form.paidMethod} onChange={set("paidMethod")}>
-                    {METHODS.map((m) => <option key={m}>{m}</option>)}
-                  </select>
-                </div>
-              )}
-            </div>
-            {paid > 0 && (
-              <div className={styles.row}>
-                <div className={styles.field}>
-                  <label htmlFor="pref">Transaction ID / UTR (optional)</label>
-                  <input id="pref" maxLength={60} value={form.paidReference} onChange={set("paidReference")} />
-                </div>
-                <div className={styles.field}>
-                  <label htmlFor="pdate">Payment date</label>
-                  <input id="pdate" type="date" value={form.paidDate || form.date} onChange={set("paidDate")} />
-                </div>
-              </div>
+            ))}
+            {form.payments.length < 10 && (
+              <button type="button" className={styles.ghost} onClick={() => setForm((f) => ({ ...f, payments: [...f.payments, blankPay()] }))}>
+                Add another payment (e.g. advance + balance)
+              </button>
             )}
+            <p className={styles.hint}>
+              {paid > total ? "Payments add up to more than the total." : paid >= total && total > 0 ? "Marked PAID." : paid > 0 ? `Marked PART PAID. Balance ${inr(balance)}.` : "Marked PAYMENT DUE."}
+            </p>
             {form.kind === "invoice" && balance > 0 && total > 0 && (
               <div className={styles.field}>
                 <label htmlFor="due">Due date (optional)</label>
@@ -377,6 +401,29 @@ export default function InvoicesAdminPage() {
                       <button type="button" className={styles.linkBtn} disabled={!!busy} onClick={() => resend(d)}>
                         {busy === `resend-${d.id}` ? "Sending…" : d.emailed_at ? "Resend" : "Email"}
                       </button>
+                    )}{" "}
+                    {d.manual && d.kind === "invoice" && d.paidTotal < d.total && (
+                      <button type="button" className={styles.linkBtn} onClick={() => setRecording(recording === d.id ? null : d.id)}>
+                        Record payment
+                      </button>
+                    )}
+                    {recording === d.id && (
+                      <div className={styles.recordBox}>
+                        <input type="number" min={1} step="0.01" max={d.total - d.paidTotal} placeholder={`Amount (balance ${inr(d.total - d.paidTotal)})`} value={rec.amount} onChange={(e) => setRec((r) => ({ ...r, amount: e.target.value }))} aria-label="Amount received" />
+                        <input type="date" value={rec.date} onChange={(e) => setRec((r) => ({ ...r, date: e.target.value }))} aria-label="Payment date" />
+                        <select value={rec.method} onChange={(e) => setRec((r) => ({ ...r, method: e.target.value }))} aria-label="Method">
+                          {METHODS.map((m) => <option key={m}>{m}</option>)}
+                        </select>
+                        <input maxLength={60} placeholder="UTR / transaction ID" value={rec.reference} onChange={(e) => setRec((r) => ({ ...r, reference: e.target.value }))} aria-label="Transaction ID" />
+                        {d.email && (
+                          <label className={styles.check}>
+                            <input type="checkbox" checked={rec.sendEmail} onChange={(e) => setRec((r) => ({ ...r, sendEmail: e.target.checked }))} /> Email the receipt
+                          </label>
+                        )}
+                        <button type="button" className={styles.primary} disabled={!!busy || !(Number(rec.amount) > 0)} onClick={() => recordPayment(d)}>
+                          {busy === `rec-${d.id}` ? "Saving…" : "Save payment and issue receipt"}
+                        </button>
+                      </div>
                     )}
                   </td>
                 </tr>

@@ -130,3 +130,7 @@
 .field select, .itemRow input { background: #181828; border: 1px solid #2a2a3b; border-radius: 8px; padding: .75rem; color: #fff; font-size: 1rem; font-family: inherit; width: 100%; box-sizing: border-box; }
 .field select:focus, .itemRow input:focus { outline: none; border-color: #5b8cff; box-shadow: 0 0 0 3px rgba(91,140,255,.3); }
 .field .check { color: #d7d8e4; }
+.payRow { display: grid; grid-template-columns: 140px 160px 170px 1fr 80px; gap: 8px; align-items: center; margin-bottom: 8px; }
+.payRow input, .payRow select, .recordBox input, .recordBox select { background: #181828; border: 1px solid #2a2a3b; border-radius: 8px; padding: .65rem; color: #fff; font-size: .95rem; font-family: inherit; width: 100%; box-sizing: border-box; }
+.recordBox { display: grid; gap: 8px; margin-top: 10px; padding: 12px; border: 1px solid #2a2a3b; border-radius: 10px; min-width: 240px; }
+@media (max-width: 720px) { .payRow { grid-template-columns: 1fr 1fr; } }
