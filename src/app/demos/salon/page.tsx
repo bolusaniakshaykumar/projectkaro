@@ -1,6 +1,10 @@
 import { createPageMetadata } from "@/lib/seo";
 import DemoShell from "@/components/DemoShell/DemoShell";
 import DemoClient from "./DemoClient";
+import { Bodoni_Moda, Jost } from "next/font/google";
+
+const display = Bodoni_Moda({ subsets: ["latin"], weight: ["400", "500", "600"], style: ["normal", "italic"], variable: "--sl-display", display: "swap" });
+const body = Jost({ subsets: ["latin"], weight: ["400", "500", "600"], variable: "--sl-body", display: "swap" });
 import JsonLd from "@/components/JsonLd";
 import { webPageSchema, breadcrumbSchema } from "@/lib/seo";
 
@@ -31,7 +35,9 @@ export default function SalonDemoPage() {
     <DemoShell businessName="Lumiere Salon & Spa"
       industryPath="/websites-for-salons"
       industryLabel="salons and spas">
-      <DemoClient />
+      <div className={`${display.variable} ${body.variable}`}>
+        <DemoClient />
+      </div>
     </DemoShell>
     </>
   );

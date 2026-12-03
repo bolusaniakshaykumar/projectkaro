@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import JsonLd from "@/components/JsonLd";
 import {
@@ -29,66 +30,18 @@ const CRUMBS = [
 ];
 
 const DEMOS = [
-  {
-    path: "/demos/dental-clinic",
-    name: "SmileCare Dental Clinic",
-    industry: "Dental clinic",
-    blurb: "Treatments, doctors, patient stories, and WhatsApp appointment booking.",
-  },
-  {
-    path: "/demos/dermatologist",
-    name: "GlowSkin Clinic",
-    industry: "Skin clinic",
-    blurb: "Services, doctor profiles, and online appointment booking.",
-  },
-  {
-    path: "/demos/restaurant",
-    name: "Spice Route Kitchen",
-    industry: "Restaurant",
-    blurb: "Menu-first design with reservations and location info.",
-  },
-  {
-    path: "/demos/salon",
-    name: "Lumiere Salon & Spa",
-    industry: "Salon",
-    blurb: "Services, pricing, and appointment booking for a premium salon.",
-  },
-  {
-    path: "/demos/real-estate-agent",
-    name: "CityNest Properties",
-    industry: "Real estate",
-    blurb: "Property listings, agent profiles, and enquiry forms.",
-  },
-  {
-    path: "/demos/ca-firm",
-    name: "Verma & Associates",
-    industry: "CA firm",
-    blurb: "Services, team, and consultation booking for a CA practice.",
-  },
-  {
-    path: "/demos/coaching-centre",
-    name: "Aspire Academy",
-    industry: "Coaching centre",
-    blurb: "Courses, faculty, and admissions enquiries.",
-  },
-  {
-    path: "/demos/gym",
-    name: "IronPulse Fitness Studio",
-    industry: "Gym",
-    blurb: "Programs, trainers, and membership enquiries.",
-  },
-  {
-    path: "/demos/consultant",
-    name: "A. Rao, Business Consultant",
-    industry: "Consultant",
-    blurb: "Authority-building site with services and contact flow.",
-  },
-  {
-    path: "/demos/manufacturer",
-    name: "Deccan Precision Works",
-    industry: "Manufacturer",
-    blurb: "Capabilities, products, and quote request flow.",
-  },
+  { path: "/demos/restaurant", img: "/images/demos/restaurant.webp", name: "Spice Route Kitchen", industry: "Restaurant", blurb: "Menu-first design with today's special and table booking." },
+  { path: "/demos/dental-clinic", img: "/images/demos/dental-clinic.webp", name: "SmileCare Dental Clinic", industry: "Dental clinic", blurb: "Treatments, a tooth chart, tariffs and WhatsApp appointments." },
+  { path: "/demos/gym", img: "/images/demos/gym.webp", name: "IronPulse Fitness Studio", industry: "Gym", blurb: "Programs, a weekly timetable and membership enquiries." },
+  { path: "/demos/school", img: "/images/demos/school.webp", name: "Greenfield High School", industry: "School", blurb: "Admissions notice board, a day at school and campus visit booking." },
+  { path: "/demos/ca-firm", img: "/images/demos/ca-firm.webp", name: "Verma & Associates", industry: "CA firm", blurb: "Services, a compliance due-date calendar and consultation booking." },
+  { path: "/demos/salon", img: "/images/demos/salon.webp", name: "Lumiere Salon & Spa", industry: "Salon", blurb: "Services, open slots and booking for a premium salon." },
+  { path: "/demos/real-estate-agent", img: "/images/demos/real-estate-agent.webp", name: "CityNest Properties", industry: "Real estate", blurb: "Listings with floor plans, locality finder and site-visit enquiries." },
+  { path: "/demos/manufacturer", img: "/images/demos/manufacturer.webp", name: "Deccan Precision Works", industry: "Manufacturer", blurb: "Capabilities, spec sheets and RFQ flow for industrial buyers." },
+  { path: "/demos/interior-designer", img: "/images/demos/interior-designer.webp", name: "Atelier Nila Interiors", industry: "Interior designer", blurb: "Material boards, recent homes, packages and site-visit booking." },
+  { path: "/demos/dermatologist", img: "/images/demos/dermatologist.webp", name: "GlowSkin Clinic", industry: "Skin clinic", blurb: "Treatments, skin-type guide and online appointment booking." },
+  { path: "/demos/coaching-centre", img: "/images/demos/coaching-centre.webp", name: "Aspire Academy", industry: "Coaching centre", blurb: "Batches, results, faculty and admissions enquiries." },
+  { path: "/demos/consultant", img: "/images/demos/consultant.webp", name: "A. Rao, Business Consultant", industry: "Consultant", blurb: "Authority-building site with case numbers and engagement models." },
 ];
 
 export default function DemosIndexPage() {
@@ -121,10 +74,14 @@ export default function DemosIndexPage() {
           {DEMOS.map((demo) => (
             <li key={demo.path}>
               <Link href={demo.path} className={styles.card}>
-                <span className={styles.industry}>{demo.industry}</span>
-                <span className={styles.name}>{demo.name}</span>
-                <span className={styles.blurb}>{demo.blurb}</span>
-                <span className={styles.link}>Open demo</span>
+                <span className={styles.shot}>
+                  <Image src={demo.img} alt={`${demo.name} sample website, hero section`} fill sizes="(min-width: 1024px) 400px, (min-width: 640px) 50vw, 100vw" className={styles.shotImg} />
+                </span>
+                <span className={styles.cardBody}>
+                  <span className={styles.industry}>{demo.industry}</span>
+                  <span className={styles.name}>{demo.name}</span>
+                  <span className={styles.blurb}>{demo.blurb}</span>
+                </span>
               </Link>
             </li>
           ))}

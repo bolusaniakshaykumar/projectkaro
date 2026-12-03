@@ -10,6 +10,7 @@ import {
 } from "@/lib/seo";
 import PricingFaq from "./PricingFaq";
 import styles from "./page.module.css";
+import { WHATSAPP_LINK } from "@/lib/site-config";
 
 const pageTitle = "Website and Project Pricing in India";
 const pagePath = "/pricing";
@@ -31,24 +32,28 @@ export const metadata = createPageMetadata({
 const BANDS = [
   {
     name: "Starter",
+    alias: "Business / static website",
     price: "₹15,000",
     desc: "Small business websites. A professional presence that covers who you are, what you offer, and how to reach you.",
   },
   {
     name: "Business",
+    alias: "Dynamic website",
     price: "₹25,000",
     desc: "More pages and a site built for lead generation. Made to bring in real enquiries, not just look good.",
     featured: true,
   },
   {
-    name: "Advanced",
-    price: "₹40,000",
-    desc: "Custom features and integrations. Built around what your business actually needs, not a template.",
-  },
-  {
     name: "E-commerce",
+    alias: "Online store",
     price: "₹30,000",
     desc: "Online stores. Depends on catalogue size, payments, and logistics. We scope every store before quoting.",
+  },
+  {
+    name: "Advanced",
+    alias: "Custom features and integrations",
+    price: "₹40,000",
+    desc: "Custom features and integrations. Built around what your business actually needs, not a template.",
   },
 ];
 
@@ -56,9 +61,6 @@ const BANDS = [
 type PriceRow = { name: string; price: string; custom: boolean };
 
 const WEBSITES_SOFTWARE: PriceRow[] = [
-  { name: "Business/Static Website", price: "₹15,000", custom: false },
-  { name: "Dynamic Website", price: "₹25,000", custom: false },
-  { name: "E-Commerce Website", price: "₹30,000", custom: false },
   { name: "Full-Stack Application", price: "₹25,000", custom: false },
   { name: "Startup MVP Development", price: "Custom Quote", custom: true },
   { name: "AI/ML Solutions", price: "₹6,000", custom: false },
@@ -210,6 +212,7 @@ export default function PricingPage() {
           page answers it in the first viewport, then explains. */}
       <section className={styles.hero} aria-labelledby="pricing-title">
         <div className="container">
+          <div className={styles.heroGrid}>
           <Reveal className={styles.heroCenter}>
             <p className={styles.eyebrow}>Pricing</p>
             <h1 id="pricing-title" className={styles.title}>
@@ -236,6 +239,25 @@ export default function PricingPage() {
               </Link>
             </div>
           </Reveal>
+          <dl className={styles.heroFacts}>
+            <div>
+              <dt>Business websites</dt>
+              <dd>from ₹15,000</dd>
+            </div>
+            <div>
+              <dt>Web applications</dt>
+              <dd>from ₹25,000</dd>
+            </div>
+            <div>
+              <dt>Student projects</dt>
+              <dd>from ₹5,000</dd>
+            </div>
+            <div>
+              <dt>Every quote</dt>
+              <dd>in writing</dd>
+            </div>
+          </dl>
+          </div>
         </div>
       </section>
 
@@ -254,8 +276,7 @@ export default function PricingPage() {
             </h2>
             <p className={styles.sectionSub}>
               Four starting bands for business websites. Your exact band and
-              final quote are set after we review your requirements, within
-              24 hours.
+              final quote are set after we review your requirements.
             </p>
           </Reveal>
           <div className={styles.bandsGrid}>
@@ -267,7 +288,10 @@ export default function PricingPage() {
                   band.featured ? styles.bandFeatured : ""
                 }`}
               >
-                <p className={styles.bandName}>{band.name}</p>
+                <p className={styles.bandName}>
+                  {band.name}
+                  <span className={styles.bandAlias}>{band.alias}</span>
+                </p>
                 <p className={styles.bandPrice}>
                   <span className={styles.bandPriceLabel}>Starting from</span>
                   <span className={styles.bandPriceValue}>{band.price}</span>
@@ -293,11 +317,11 @@ export default function PricingPage() {
             <div className={styles.groupHead}>
               <p className={styles.sectionEyebrow}>Indicative starting prices</p>
               <h2 id="group-web-heading" className={styles.sectionTitle}>
-                Websites &amp; Software
+                Applications, MVPs &amp; AI
               </h2>
               <p className={styles.sectionSub}>
-                Websites, applications, MVPs, and AI solutions for businesses
-                and startups. Final quote depends on scope and is confirmed in
+                Web applications, startup MVPs, and AI solutions for businesses
+                and startups. Websites are priced in the bands above. Final quote depends on scope and is confirmed in
                 writing before work begins.
               </p>
             </div>
@@ -392,10 +416,16 @@ export default function PricingPage() {
       <section className={styles.faq} aria-labelledby="pricing-faq-heading">
         <div className="container">
           <Reveal className={styles.faqInner}>
-            <p className={styles.sectionEyebrow}>FAQ</p>
+            <div className={styles.faqHead}>
             <h2 id="pricing-faq-heading" className={styles.sectionTitle}>
               Pricing questions, answered
             </h2>
+              <div className={styles.faqAside}>
+                <p>Not answered here?</p>
+                <a href={WHATSAPP_LINK} target="_blank" rel="noopener noreferrer" className={styles.faqAsideBtn}>Ask us on WhatsApp</a>
+                <small>A person replies, not a bot.</small>
+              </div>
+            </div>
             <PricingFaq items={FAQS} />
           </Reveal>
         </div>

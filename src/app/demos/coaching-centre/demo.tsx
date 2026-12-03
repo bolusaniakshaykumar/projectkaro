@@ -232,7 +232,17 @@ export default function CoachingDemo() {
               </div>
               <div className={styles.heroVisual} aria-hidden="true">
                 <div className={styles.heroCard}>
-                  <p className={styles.heroCardTag}>Sample batch card</p>
+                  <p className={styles.heroCardTag}>Sunday test, physics, section A (Sample)</p>
+                  <ol className={styles.omr}>
+                    {[2, 0, 3, 1, 2].map((ans, q) => (
+                      <li key={q}>
+                        <span className={styles.omrQ}>{q + 1}</span>
+                        {["A", "B", "C", "D"].map((opt, i) => (
+                          <span key={opt} className={i === ans ? styles.omrFilled : styles.omrBubble}>{opt}</span>
+                        ))}
+                      </li>
+                    ))}
+                  </ol>
                   <p className={styles.heroCardTitle}>JEE 2027, Morning Batch</p>
                   <div className={styles.heroCardStats}>
                     <div>

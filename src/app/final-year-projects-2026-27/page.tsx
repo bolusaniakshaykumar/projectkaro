@@ -125,7 +125,7 @@ export default function FinalYearProjects202627() {
           <Reveal>
             <p className={styles.eyebrow}>Admissions open · 2026-27</p>
             <h1 id="fyp-hero-h" className={styles.heroTitle}>
-              Final-year projects, <em>done right.</em>
+              Final-year projects, done right.
             </h1>
             <p className={styles.heroLede}>
               IoT, machine learning, web projects and IEEE-format paper
@@ -231,10 +231,16 @@ export default function FinalYearProjects202627() {
       <section className={styles.faq} aria-labelledby="fyp-faq-h">
         <div className="container">
           <Reveal className={styles.faqInner}>
-            <p className={styles.sectionEyebrow}>FAQ</p>
+            <div className={styles.faqHead}>
             <h2 id="fyp-faq-h" className={styles.sectionTitle}>
               Common questions
             </h2>
+              <div className={styles.faqAside}>
+                <p>Not answered here?</p>
+                <a href={WHATSAPP_LINK} target="_blank" rel="noopener noreferrer" className={styles.faqAsideBtn}>Ask us on WhatsApp</a>
+                <small>A person replies, not a bot.</small>
+              </div>
+            </div>
             <div className={styles.faqList}>
               {FAQS.map((faq) => (
                 <details key={faq.question} className={styles.faqItem}>

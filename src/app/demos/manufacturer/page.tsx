@@ -7,6 +7,11 @@ import {
 } from "@/components/DemoShell/demo-constants";
 import QuoteRequestForm from "./QuoteForm";
 import styles from "./page.module.css";
+import { Barlow_Condensed, IBM_Plex_Mono, IBM_Plex_Sans } from "next/font/google";
+
+const display = Barlow_Condensed({ subsets: ["latin"], weight: ["600", "700"], variable: "--mf-display", display: "swap" });
+const mono = IBM_Plex_Mono({ subsets: ["latin"], weight: ["400", "500"], variable: "--mf-mono", display: "swap" });
+const body = IBM_Plex_Sans({ subsets: ["latin"], weight: ["400", "500", "600"], variable: "--mf-body", display: "swap" });
 import JsonLd from "@/components/JsonLd";
 import { webPageSchema, breadcrumbSchema } from "@/lib/seo";
 
@@ -48,6 +53,48 @@ const capabilities = [
 
 const industries = ["Automotive", "Aerospace", "Pharma", "Construction", "Electrical", "Textiles"];
 
+/* Two views of a flanged bush, dimensioned the way a buyer's drawing would be. */
+function PartDrawing() {
+  const holes = Array.from({ length: 6 }, (_, i) => {
+    const a = (Math.PI * 2 * i) / 6 - Math.PI / 2;
+    return { x: 120 + 72 * Math.cos(a), y: 150 + 72 * Math.sin(a) };
+  });
+  return (
+    <svg viewBox="0 0 520 330" className={styles.drawing} role="img" aria-label="Engineering drawing of a flanged bush with dimensions">
+      <defs>
+        <pattern id="mf-hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+          <line x1="0" y1="0" x2="0" y2="8" className={styles.dHatch} />
+        </pattern>
+      </defs>
+      {/* Front view */}
+      <circle cx="120" cy="150" r="100" className={styles.dLine} />
+      <circle cx="120" cy="150" r="40" className={styles.dLine} />
+      <circle cx="120" cy="150" r="72" className={styles.dCenter} />
+      {holes.map((h, i) => <circle key={i} cx={h.x} cy={h.y} r="8" className={styles.dLine} />)}
+      <line x1="10" y1="150" x2="230" y2="150" className={styles.dCenter} />
+      <line x1="120" y1="40" x2="120" y2="260" className={styles.dCenter} />
+      <line x1="20" y1="285" x2="220" y2="285" className={styles.dDim} />
+      <line x1="20" y1="275" x2="20" y2="295" className={styles.dDim} />
+      <line x1="220" y1="275" x2="220" y2="295" className={styles.dDim} />
+      <text x="120" y="280" textAnchor="middle" className={styles.dText}>Ø 120.00</text>
+      <text x="168" y="88" className={styles.dText}>6× Ø 10 on PCD 86</text>
+      {/* Section view */}
+      <rect x="300" y="50" width="40" height="200" className={styles.dCut} />
+      <rect x="340" y="100" width="110" height="100" className={styles.dCut} />
+      <rect x="340" y="126" width="110" height="48" className={styles.dBore} />
+      <rect x="300" y="126" width="40" height="48" className={styles.dBore} />
+      <line x1="285" y1="150" x2="470" y2="150" className={styles.dCenter} />
+      <line x1="300" y1="285" x2="450" y2="285" className={styles.dDim} />
+      <line x1="300" y1="275" x2="300" y2="295" className={styles.dDim} />
+      <line x1="450" y1="275" x2="450" y2="295" className={styles.dDim} />
+      <text x="375" y="280" textAnchor="middle" className={styles.dText}>75.00 ± 0.05</text>
+      <line x1="480" y1="126" x2="480" y2="174" className={styles.dDim} />
+      <text x="488" y="154" className={styles.dText}>Ø 48 H7</text>
+      <text x="375" y="40" textAnchor="middle" className={styles.dLabel}>SECTION A–A</text>
+    </svg>
+  );
+}
+
 export default function ManufacturerDemoPage() {
   return (
     <>
@@ -67,7 +114,7 @@ export default function ManufacturerDemoPage() {
     <DemoShell businessName="Deccan Precision Works (Sample)"
       industryPath="/websites-for-small-businesses"
       industryLabel="small businesses">
-      <div className={styles.page}>
+      <div className={`${styles.page} ${display.variable} ${mono.variable} ${body.variable}`}>
         <header className={styles.header}>
           <div className={styles.headerInner}>
             <a href="#top" className={styles.brand}>
@@ -104,6 +151,7 @@ export default function ManufacturerDemoPage() {
         </header>
 
         <section className={styles.hero} id="top">
+          <div className={styles.heroWrap}>
           <div className={styles.heroInner}>
             <p className={styles.eyebrow}>Precision Components, Made Locally</p>
             <h1>Machined parts and fabrications, delivered on spec and on time.</h1>
@@ -125,6 +173,18 @@ export default function ManufacturerDemoPage() {
               <li>Prototype to production</li>
             </ul>
           </div>
+          <figure className={styles.sheet}>
+            <PartDrawing />
+            <table className={styles.titleBlock}>
+              <tbody>
+                <tr><th scope="row">Part</th><td>Flanged bush, DPW-1042 (Sample)</td></tr>
+                <tr><th scope="row">Material</th><td>EN8 steel, zinc plated</td></tr>
+                <tr><th scope="row">Tolerance</th><td>± 0.02 mm on bore</td></tr>
+                <tr><th scope="row">Batch</th><td>2,000 pcs, CMM report included</td></tr>
+              </tbody>
+            </table>
+          </figure>
+          </div>
         </section>
 
         <section className={styles.section} id="products">
@@ -132,8 +192,9 @@ export default function ManufacturerDemoPage() {
             <p className={styles.eyebrow}>What We Make</p>
             <h2>Four product lines, one quality standard.</h2>
             <div className={styles.grid4}>
-              {products.map((p) => (
+              {products.map((p, i) => (
                 <article key={p.title} className={styles.card}>
+                  <p className={styles.lineCode}>Line 0{i + 1}</p>
                   <h3>{p.title}</h3>
                   <ul>
                     {p.specs.map((s) => (

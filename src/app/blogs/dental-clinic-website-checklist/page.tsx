@@ -190,8 +190,7 @@ export default function DentalClinicWebsiteChecklistPage() {
           Building or rebuilding your clinic&apos;s site?{" "}
           <Link href="/websites-for-dental-clinics">See the websites we
           build for dental clinics</Link>, or{" "}
-          <Link href="/start-a-project">get a detailed quote within 24
-          hours</Link>.
+          <Link href="/start-a-project">get a detailed quote</Link>.
         </p>
 
       </BlogArticle>

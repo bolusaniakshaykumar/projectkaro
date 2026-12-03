@@ -51,7 +51,7 @@ const ART_PROPOSAL = (
       </g>
     ))}
     <rect x="104" y="222" width="152" height="32" rx="16" className="aBrand" />
-    <text x="180" y="242" textAnchor="middle" fontFamily="Inter, sans-serif" fontSize="10" letterSpacing="1.5" className="aWhiteText">24-HOUR REPLY</text>
+    <text x="180" y="242" textAnchor="middle" fontFamily="Inter, sans-serif" fontSize="10" letterSpacing="1.5" className="aWhiteText">WRITTEN QUOTE</text>
   </svg>
 );
 
@@ -233,7 +233,7 @@ export default function HowItWorksPage() {
                 How it works
               </p>
               <h1 id="how-heading" className={styles.heroTitle}>
-                From first message to <em>final handover.</em>
+                From first message to final handover.
               </h1>
               <p className={styles.heroLede}>
                 Four chapters, no black box. This is exactly what happens between your brief
@@ -287,7 +287,7 @@ export default function HowItWorksPage() {
         <div className="container">
           <p className={styles.neverEyebrow}>The anti-list</p>
           <h2 id="never-h" className={styles.neverTitle}>
-            Three things you will <em>never</em> have to do
+            Three things you will never have to do
           </h2>
           <ul className={styles.neverList} role="list">
             {NEVER_ITEMS.map((item) => (

@@ -2127,3 +2127,104 @@
     transform: none;
   }
 }
+
+/* ======================================================================
+   v2 overrides — "drawing sheet" system. Later in the cascade, same
+   specificity, so these win without rewriting the original rules.
+   ====================================================================== */
+
+/* Labels above every heading are gone; headings carry themselves. */
+.eyebrow, .sectionKicker { display: none; }
+.titleAccent { color: inherit; }
+.title { font-stretch: 112%; letter-spacing: -0.03em; }
+
+/* Small labels: condensed sentence case, never tracked capitals. */
+.mbKicker, .priceKicker, .sampleBadge, .baPanelLabel, .quoteTitle {
+  text-transform: none;
+  letter-spacing: 0.01em;
+  font-stretch: var(--stretch-label);
+}
+
+/* Floating "notification" chips beside the mockup read as decoration. */
+.floatCard { display: none; }
+
+/* Mockups become framed drawings: square, ink border, offset blue plate. */
+.mockup {
+  border-radius: 0;
+  border: 1px solid var(--ink);
+  box-shadow: 8px 8px 0 var(--brand-tint);
+}
+.urlPill { border-radius: var(--radius); }
+
+/* Cards: square corners, no soft shadows, no lift on hover. */
+.bentoCard, .painCard, .priceCard, .relatedCard, .featCard, .stepCard, .quoteCard,
+.painRow, .processStep, .priceBandCard, .faqItem, .legacyOutcomeCard, .legacyProcessCard,
+.dashWidget, .mbHeroBlock, .treeNode, .baWrap, .tStep {
+  border-radius: 0;
+  box-shadow: none;
+}
+.bentoCard:hover, .painCard:hover, .relatedCard:hover, .featCard:hover, .stepCard:hover, .painRow:hover {
+  box-shadow: none;
+  transform: none;
+  border-color: var(--ink);
+}
+.relatedCard:active { box-shadow: none; }
+
+/* Buttons: one shape across the site. */
+.ctaPrimary, .ctaPrimaryLight, .ctaSecondary, .ctaSecondaryLight, .stickyBtn, .mbCta {
+  border-radius: var(--radius);
+  box-shadow: none;
+}
+.ctaPrimary:hover, .ctaPrimaryLight:hover, .ctaPrimary:active, .ctaPrimaryLight:active { box-shadow: none; transform: none; }
+.ctaSecondary { border-color: var(--ink); }
+.stickyBar { border-radius: 0; box-shadow: none; border-top: 1px solid var(--line); }
+.backTop { box-shadow: none; border: 1px solid var(--line); }
+
+/* The old marquee is now a static, ruled list of who the page is for. */
+.ticker { overflow: visible; padding: 1rem 0; background: var(--paper); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); mask-image: none; -webkit-mask-image: none; }
+.ticker::before, .ticker::after { display: none; }
+.tickerList { display: flex; flex-wrap: wrap; gap: 0.4rem 0; margin: 0; padding: 0; list-style: none; animation: none; }
+.tickerItem { padding: 0 0.9rem; font-size: var(--text-sm); font-weight: 500; color: var(--ink); white-space: nowrap; border-left: 1px solid var(--line); }
+.tickerItem:first-child { padding-left: 0; border-left: 0; }
+
+/* Sitemap tree used the left 60% of the page and left the right side empty: lay pages out across the width. */
+.treeWrap { max-width: none; }
+@media (min-width: 760px) { .tree { grid-template-columns: repeat(2, 1fr); align-items: stretch; } }
+@media (min-width: 1100px) { .tree { grid-template-columns: repeat(3, 1fr); } }
+.treeNode { background: var(--paper); border: 1px solid var(--line); }
+.treeNote { max-width: 68ch; }
+
+/* v2: cards fill their grid cell, so every card in a row has the same height. */
+.reveal { height: 100%; }
+.reveal > :only-child { height: 100%; box-sizing: border-box; }
+@media (min-width: 1024px) { .bento { grid-auto-rows: 1fr; } }
+
+/* v2: the connector runs from one step's number to the next, never across the cards. */
+@media (min-width: 860px) {
+  .timeline::before { display: none; }
+  .tStep:not(:last-child)::after { content: ""; position: absolute; top: 1.375rem; left: 3.5rem; right: calc(-2.5rem + .75rem); height: 1px; background: var(--brand); }
+}
+
+
+/* ---------- Compact hero with the price beside it ---------- */
+.heroSplit .heroGrid { max-width: none; margin: 0; text-align: left; }
+.heroSplit .heroCtas, .heroSplit .trustRow { justify-content: flex-start; }
+.heroSplit .heroText { max-width: 38rem; }
+.heroPrice .priceBandCard { max-width: none; margin: 0; text-align: left; }
+.heroPrice .priceBandCard .pricePoints { display: grid; justify-content: stretch; gap: 0.6rem; }
+.heroPrice .priceBandCard .ctaPrimary { width: 100%; justify-content: center; }
+@media (min-width: 960px) {
+  .heroSplit .heroGrid { grid-template-columns: 1.1fr 0.9fr; gap: 4rem; }
+}
+
+/* ---------- Three-card solution row: equal columns, no tall empty lead card ---------- */
+@media (min-width: 900px) {
+  .bentoThree { grid-template-columns: repeat(3, 1fr); }
+  .bentoThree .bentoLead { grid-row: auto; display: block; }
+}
+
+/* ---------- Price-first feature grid fills the container ---------- */
+.featuresFull { max-width: none; }
+@media (min-width: 1024px) {
+  .featuresFull .featGrid { grid-template-columns: repeat(3, 1fr); }
+}

@@ -13,20 +13,18 @@ const WEBSITES_LINKS = [
 const STUDENTS_LINKS = [
   { href: "/academic-projects", label: "Academic Projects" },
   { href: "/btech-major-projects-hyderabad", label: "B.Tech Major Projects in Hyderabad" },
-  { href: "/btech-final-year-projects-hyderabad", label: "B.Tech Final Year Projects in Hyderabad" },
-  { href: "/cse-projects-hyderabad", label: "CSE Projects in Hyderabad" },
-  { href: "/ai-ml-projects-hyderabad", label: "AI & ML Projects in Hyderabad" },
+  { href: "/mtech-projects-hyderabad", label: "M.Tech Projects in Hyderabad" },
   { href: "/iot-projects-hyderabad", label: "IoT Projects in Hyderabad" },
   { href: "/ieee-projects-hyderabad", label: "IEEE Projects in Hyderabad" },
-  { href: "/academic-projects/major-projects", label: "Major Projects" },
   { href: "/academic-projects/minor-projects", label: "Minor Projects" },
+  { href: "/plagiarism-check-report", label: "Plagiarism Check Report" },
 ];
 
 const COMPANY_LINKS = [
   { href: "/about", label: "About" },
-  { href: "/how-it-works", label: "How It Works" },
-  { href: "/services", label: "All Services" },
-  { href: "/start-a-project", label: "Get a Quote" },
+  { href: "/how-it-works", label: "How it works" },
+  { href: "/services", label: "All services" },
+  { href: "/start-a-project", label: "Get a quote" },
 ];
 
 interface FooterLink {
@@ -81,10 +79,10 @@ export default function Footer() {
           <div className={styles.brand}>
             <Link href="/" className={styles.logo}>
               <Image
-                src="/logo.png"
+                src="/logo-white.png"
                 alt="ProjectKaro (Project Karo), Web Development and Student Project Solutions"
-                width={150}
-                height={38}
+                width={600}
+                height={186}
                 className={styles.logoImage}
               />
             </Link>
@@ -151,13 +149,10 @@ export default function Footer() {
           </p>
           <nav className={styles.legalNav} aria-label="Legal">
             <Link href="/privacy-policy" className={styles.legalLink}>
-              Privacy Policy
+              Privacy policy
             </Link>
-            <span className={styles.legalDot} aria-hidden="true">
-              &middot;
-            </span>
             <Link href="/terms-and-conditions" className={styles.legalLink}>
-              Terms &amp; Conditions
+              Terms and conditions
             </Link>
           </nav>
         </div>

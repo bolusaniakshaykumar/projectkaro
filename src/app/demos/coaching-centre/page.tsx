@@ -1,5 +1,8 @@
 import DemoShell from "@/components/DemoShell/DemoShell";
 import CoachingDemo from "./demo";
+import { Lexend } from "next/font/google";
+
+const lexend = Lexend({ subsets: ["latin"], weight: ["400", "500", "600", "700", "800"], variable: "--cc-font", display: "swap" });
 import JsonLd from "@/components/JsonLd";
 import { webPageSchema, breadcrumbSchema, createPageMetadata } from "@/lib/seo";
 
@@ -30,7 +33,9 @@ export default function Page() {
     <DemoShell businessName="Aspire Academy"
       industryPath="/websites-for-coaching-centres"
       industryLabel="coaching centres">
-      <CoachingDemo />
+      <div className={lexend.variable}>
+        <CoachingDemo />
+      </div>
     </DemoShell>
     </>
   );

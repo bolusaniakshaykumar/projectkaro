@@ -1,6 +1,10 @@
 import { createPageMetadata } from "@/lib/seo";
 import DemoShell from "@/components/DemoShell/DemoShell";
 import DemoClient from "./DemoClient";
+import { DM_Serif_Display, Outfit } from "next/font/google";
+
+const display = DM_Serif_Display({ subsets: ["latin"], weight: "400", variable: "--re-display", display: "swap" });
+const body = Outfit({ subsets: ["latin"], weight: ["400", "500", "600"], variable: "--re-body", display: "swap" });
 import JsonLd from "@/components/JsonLd";
 import { webPageSchema, breadcrumbSchema } from "@/lib/seo";
 
@@ -31,7 +35,9 @@ export default function RealEstateDemoPage() {
     <DemoShell businessName="CityNest Properties"
       industryPath="/websites-for-real-estate"
       industryLabel="real estate professionals">
-      <DemoClient />
+      <div className={`${display.variable} ${body.variable}`}>
+        <DemoClient />
+      </div>
     </DemoShell>
     </>
   );

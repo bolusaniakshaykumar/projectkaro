@@ -160,6 +160,28 @@ const TESTIMONIALS = [
   },
 ];
 
+/** A simple floor-plan sketch, drawn from the bedroom count, so each listing shows its layout. */
+function FloorPlan({ beds }: { beds: number }) {
+  const rooms = Math.max(2, Math.min(4, beds));
+  const w = 220 / rooms;
+  return (
+    <svg viewBox="0 0 260 170" className={styles.plan} aria-hidden="true">
+      <rect x="20" y="15" width="220" height="140" className={styles.planWall} />
+      {Array.from({ length: rooms - 1 }, (_, i) => (
+        <line key={i} x1={20 + w * (i + 1)} y1="15" x2={20 + w * (i + 1)} y2="95" className={styles.planWall} />
+      ))}
+      <line x1="20" y1="95" x2="240" y2="95" className={styles.planWall} />
+      <line x1="150" y1="95" x2="150" y2="155" className={styles.planWall} />
+      {Array.from({ length: rooms }, (_, i) => (
+        <text key={i} x={20 + w * i + w / 2} y="60" textAnchor="middle" className={styles.planLabel}>{i < beds ? `Bed ${i + 1}` : "Study"}</text>
+      ))}
+      <text x="85" y="130" textAnchor="middle" className={styles.planLabel}>Living</text>
+      <text x="195" y="130" textAnchor="middle" className={styles.planLabel}>Kitchen</text>
+      <path d="M150 155 A 22 22 0 0 0 128 133" className={styles.planDoor} />
+    </svg>
+  );
+}
+
 export default function DemoClient() {
   const [form, setForm] = useState({ name: "", phone: "", interest: "Buying", budget: "₹50 L to ₹1 Cr", message: "" });
   const [sending, setSending] = useState(false);
@@ -211,6 +233,15 @@ export default function DemoClient() {
             <a href="#listings" className={styles.ctaBtnLarge}>Browse Listings</a>
             <a href="#contact" className={styles.ghostBtn}>Talk to Me</a>
           </div>
+          <div className={styles.finder}>
+            <p className={styles.finderHead}>Where do you want to live?</p>
+            <ul>
+              {["Gachibowli", "Kukatpally", "Manikonda", "Kompally", "Miyapur", "Nallagandla"].map((a) => (
+                <li key={a}><a href="#listings">{a}</a></li>
+              ))}
+            </ul>
+            <p className={styles.finderNote}>Six localities, every listing visited in person.</p>
+          </div>
           <div className={styles.heroStats}>
             <div><strong>200+</strong><span>Homes matched (Sample)</span></div>
             <div><strong>8 yrs</strong><span>Market experience (Sample)</span></div>
@@ -227,6 +258,7 @@ export default function DemoClient() {
             {LISTINGS.map((l) => (
               <article key={`${l.type}-${l.locality}`} className={styles.listingCard}>
                 <div className={`${styles.listingPhoto} ${styles[l.bg]}`} aria-hidden="true">
+                  <FloorPlan beds={parseInt(l.beds, 10) || 2} />
                   <span className={styles.listingTag}>{l.tag}</span>
                 </div>
                 <div className={styles.listingBody}>

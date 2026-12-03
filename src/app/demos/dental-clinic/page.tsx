@@ -7,6 +7,10 @@ import {
 } from "@/components/DemoShell/demo-constants";
 import AppointmentForm from "./AppointmentForm";
 import styles from "./page.module.css";
+import { Bricolage_Grotesque, Figtree } from "next/font/google";
+
+const display = Bricolage_Grotesque({ subsets: ["latin"], weight: ["500", "700", "800"], variable: "--dc-display", display: "swap" });
+const body = Figtree({ subsets: ["latin"], weight: ["400", "500", "600"], variable: "--dc-body", display: "swap" });
 import JsonLd from "@/components/JsonLd";
 import { webPageSchema, breadcrumbSchema } from "@/lib/seo";
 
@@ -148,6 +152,50 @@ const FAQS = [
   },
 ];
 
+/* Upper arch of a dental chart: 16 teeth on a curve, numbered the way dentists chart them (FDI). */
+const ARCH = Array.from({ length: 16 }, (_, i) => {
+  const t = Math.PI * (0.06 + (0.88 * i) / 15);
+  const x = 200 - 168 * Math.cos(t);
+  const y = 214 - 150 * Math.sin(t);
+  const molar = i < 3 || i > 12;
+  const premolar = i === 3 || i === 4 || i === 11 || i === 12;
+  const w = molar ? 25 : premolar ? 21 : 18;
+  const h = molar ? 25 : premolar ? 24 : 28;
+  const rot = (t * 180) / Math.PI - 90;
+  const fdi = i < 8 ? 18 - i : 21 + (i - 8);
+  return { x, y, w, h, rot, fdi };
+});
+
+function DentalChart() {
+  return (
+    <svg viewBox="-24 20 448 290" className={styles.chart} role="img" aria-label="Dental chart of the upper teeth with one tooth marked for treatment">
+      <path d={`M ${200 - 168 * Math.cos(Math.PI * 0.03)} ${214 - 150 * Math.sin(Math.PI * 0.03)} A 168 150 0 0 1 ${200 + 168 * Math.cos(Math.PI * 0.03)} ${214 - 150 * Math.sin(Math.PI * 0.03)}`} className={styles.chartGum} />
+      {ARCH.map((t, i) => (
+        <g key={t.fdi} transform={`translate(${t.x} ${t.y}) rotate(${t.rot})`} style={{ animationDelay: `${i * 45}ms` }} className={styles.chartToothG}>
+          <rect x={-t.w / 2} y={-t.h / 2} width={t.w} height={t.h} rx={t.w / 2.6} className={t.fdi === 26 ? styles.chartToothMarked : styles.chartTooth} />
+        </g>
+      ))}
+      {ARCH.map((t) => {
+        const lx = 200 + (t.x - 200) * 1.19;
+        const ly = 214 + (t.y - 214) * 1.2;
+        return (
+          <text key={`n${t.fdi}`} x={lx} y={ly} className={styles.chartNum} textAnchor="middle" dominantBaseline="middle">
+            {t.fdi}
+          </text>
+        );
+      })}
+      <line x1={ARCH[13].x - 10} y1={ARCH[13].y + 14} x2="300" y2="262" className={styles.chartLeader} />
+      <text x="300" y="282" textAnchor="middle" className={styles.chartNote}>26 · cleaning, then a filling</text>
+    </svg>
+  );
+}
+
+const STEPS = [
+  { t: "Checkup", d: "A full exam and digital X-rays if you need them." },
+  { t: "Your plan", d: "What we found, your options, and the price of each, in writing." },
+  { t: "Treatment", d: "Only what you agree to, explained before we begin." },
+];
+
 export default function DentalClinicDemo() {
   return (
     <>
@@ -164,317 +212,265 @@ export default function DentalClinicDemo() {
           ]),
         ]}
       />
-    <DemoShell businessName="SmileCare Dental Clinic"
-      industryPath="/websites-for-dental-clinics"
-      industryLabel="dental clinics">
-      <div className={styles.page}>
-        <header className={styles.siteHeader}>
-          <a href="#top" className={styles.logo}>
-            <span className={styles.logoMark}>
-              <ToothIcon className={styles.logoIcon} />
-            </span>
-            <span className={styles.logoText}>
-              SmileCare
-              <span className={styles.logoSub}>Dental Clinic</span>
-            </span>
-          </a>
-          <nav className={styles.nav} aria-label="Primary">
-            <a href="#treatments">Treatments</a>
-            <a href="#doctors">Doctors</a>
-            <a href="#reviews">Reviews</a>
-            <a href="#contact">Contact</a>
-          </nav>
-          <div className={styles.headerActions}>
-            <a href="tel:+919000000000" className={styles.callButton}>
-              <PhoneIcon className={styles.buttonIcon} />
-              <span>Call</span>
-            </a>
-            <a
-              href={demoWhatsAppLink("Hi SmileCare! I have a question about dental treatments.")}
-              target="_blank"
-              rel="noopener noreferrer"
-              className={styles.whatsappButton}
-            >
-              <WhatsAppIcon className={styles.buttonIcon} />
-              <span>WhatsApp</span>
-            </a>
-          </div>
-        </header>
-
-        <section className={styles.hero} id="top">
-          <div className={styles.heroInner}>
-            <div className={styles.heroCopy}>
-              <p className={styles.eyebrow}>Dental care in Hyderabad (Sample)</p>
-              <h1 className={styles.heroTitle}>
-                A healthy smile changes everything
-              </h1>
-              <p className={styles.heroSub}>
-                Painless treatments, honest pricing, and doctors who explain before
-                they begin. Book your visit in under a minute.
-              </p>
-              <div className={styles.heroCtas}>
-                <a href="#appointment" className={styles.primaryButton}>
-                  Book an Appointment
+      <DemoShell businessName="SmileCare Dental Clinic" industryPath="/websites-for-dental-clinics" industryLabel="dental clinics">
+        <div className={`${styles.page} ${display.variable} ${body.variable}`}>
+          <header className={styles.siteHeader}>
+            <div className={styles.headerInner}>
+              <a href="#top" className={styles.logo} aria-label="SmileCare Dental Clinic, home">
+                <span className={styles.logoMark} aria-hidden="true">
+                  <ToothIcon className={styles.logoIcon} />
+                </span>
+                <span className={styles.logoText}>
+                  SmileCare
+                  <span className={styles.logoSub}>Dental Clinic · Banjara Hills</span>
+                </span>
+              </a>
+              <nav className={styles.nav} aria-label="Primary">
+                <a href="#treatments">Treatments</a>
+                <a href="#doctors">Doctors</a>
+                <a href="#reviews">Reviews</a>
+                <a href="#contact">Contact</a>
+              </nav>
+              <div className={styles.headerActions}>
+                <a href={DEMO_PHONE_LINK} className={styles.callButton}>
+                  <PhoneIcon className={styles.buttonIcon} />
+                  <span>Call</span>
                 </a>
-                <a
-                  href={demoWhatsAppLink("Hi SmileCare! I would like to book a dental appointment.")}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className={styles.secondaryButton}
-                >
-                  <WhatsAppIcon className={styles.buttonIcon} />
-                  Chat on WhatsApp
-                </a>
+                <a href="#appointment" className={styles.bookButton}>Book a visit</a>
               </div>
-              <ul className={styles.trustBullets}>
-                <li>
-                  <CheckIcon className={styles.checkIcon} />
-                  Gentle, pain-free dentistry
-                </li>
-                <li>
-                  <CheckIcon className={styles.checkIcon} />
-                  Sterilised, modern equipment
-                </li>
-                <li>
-                  <CheckIcon className={styles.checkIcon} />
-                  Transparent, upfront pricing
-                </li>
+            </div>
+          </header>
+
+          <section className={styles.hero} id="top">
+            <div className={styles.heroInner}>
+              <div className={styles.heroCopy}>
+                <p className={styles.eyebrow}>Family dentistry in Banjara Hills, Hyderabad (Sample)</p>
+                <h1 className={styles.heroTitle}>A healthy smile changes everything</h1>
+                <p className={styles.heroSub}>
+                  Painless treatments, honest pricing, and doctors who explain before
+                  they begin. Book your visit in under a minute.
+                </p>
+                <div className={styles.heroCtas}>
+                  <a href="#appointment" className={styles.primaryButton}>Book an Appointment</a>
+                  <a
+                    href={demoWhatsAppLink("Hi SmileCare! I would like to book a dental appointment.")}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={styles.secondaryButton}
+                  >
+                    <WhatsAppIcon className={styles.buttonIcon} />
+                    Chat on WhatsApp
+                  </a>
+                </div>
+                <ul className={styles.trustBullets}>
+                  <li>Gentle, pain-free dentistry</li>
+                  <li>Sterilised, modern equipment</li>
+                  <li>Transparent, upfront pricing</li>
+                </ul>
+              </div>
+              <figure className={styles.heroChart}>
+                <DentalChart />
+                <figcaption className={styles.chartCaption}>
+                  Every visit starts with a chart like this, so you can see exactly what we see.
+                </figcaption>
+              </figure>
+            </div>
+            <dl className={styles.heroFacts}>
+              <div><dt>Open today</dt><dd>10 AM to 8 PM</dd></div>
+              <div><dt>First consultation</dt><dd>Free</dd></div>
+              <div><dt>Same-day slots</dt><dd>Usually available</dd></div>
+            </dl>
+          </section>
+
+          <section className={styles.section} id="treatments">
+            <div className={styles.container}>
+              <div className={styles.sectionHead}>
+                <h2 className={styles.sectionTitle}>Complete care for every smile</h2>
+                <p className={styles.sectionSub}>Starting prices, so you know before you walk in. Your exact cost is confirmed after the checkup.</p>
+              </div>
+              <ul className={styles.tariff}>
+                {TREATMENTS.map((t) => (
+                  <li key={t.name} className={styles.tariffRow}>
+                    <div>
+                      <h3 className={styles.tariffName}>{t.name}</h3>
+                      <p className={styles.tariffDesc}>{t.description}</p>
+                    </div>
+                    <p className={styles.tariffPrice}>{t.price}</p>
+                    <a href="#appointment" className={styles.tariffLink}>Book this</a>
+                  </li>
+                ))}
               </ul>
+              <ol className={styles.steps}>
+                {STEPS.map((s) => (
+                  <li key={s.t}>
+                    <strong>{s.t}</strong>
+                    <span>{s.d}</span>
+                  </li>
+                ))}
+              </ol>
             </div>
-            <div className={styles.heroArt} aria-hidden="true">
-              <div className={styles.heroArtCard}>
-                <ToothIcon className={styles.heroTooth} />
-              </div>
-              <div className={`${styles.heroChip} ${styles.heroChipTop}`}>
-                <CheckIcon className={styles.checkIcon} />
-                Pain-free promise
-              </div>
-              <div className={`${styles.heroChip} ${styles.heroChipBottom}`}>
-                <ClockIcon className={styles.checkIcon} />
-                Same-day appointments
-              </div>
-            </div>
-          </div>
-        </section>
+          </section>
 
-        <section className={styles.section} id="treatments">
-          <div className={styles.container}>
-            <p className={styles.sectionEyebrow}>Treatments</p>
-            <h2 className={styles.sectionTitle}>Complete care for every smile</h2>
-            <p className={styles.sectionSub}>
-              Indicative starting prices, so you always know what to expect.
-            </p>
-            <div className={styles.treatmentGrid}>
-              {TREATMENTS.map((t) => (
-                <article key={t.name} className={styles.treatmentCard}>
-                  <span className={styles.treatmentIcon}>
-                    <ToothIcon className={styles.treatmentSvg} />
-                  </span>
-                  <h3>{t.name}</h3>
-                  <p>{t.description}</p>
-                  <div className={styles.treatmentFoot}>
-                    <span className={styles.price}>{t.price}</span>
-                    <a href="#appointment" className={styles.cardLink}>
-                      Book this
-                    </a>
-                  </div>
-                </article>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        <section className={`${styles.section} ${styles.altSection}`} id="doctors">
-          <div className={styles.container}>
-            <p className={styles.sectionEyebrow}>Our doctors</p>
-            <h2 className={styles.sectionTitle}>Specialists you can trust</h2>
-            <p className={styles.sectionSub}>
-              Every treatment is led by a qualified specialist, never rushed.
-            </p>
-            <div className={styles.doctorGrid}>
-              {DOCTORS.map((d) => (
-                <article key={d.role} className={styles.doctorCard}>
-                  <div className={styles.doctorAvatar} aria-hidden="true">
-                    <ToothIcon className={styles.doctorSvg} />
-                    <span className={styles.sampleTag}>Sample photo</span>
-                  </div>
-                  <h3>{d.role}</h3>
-                  <p className={styles.doctorSpec}>{d.speciality}</p>
-                </article>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        <section className={styles.section} id="gallery">
-          <div className={styles.container}>
-            <p className={styles.sectionEyebrow}>Smile gallery</p>
-            <h2 className={styles.sectionTitle}>Real transformations</h2>
-            <p className={styles.sectionSub}>Before and after results from our clinic.</p>
-            <div className={styles.galleryGrid}>
-              {["Aligner journey", "Whitening", "Implant restoration"].map((label) => (
-                <figure key={label} className={styles.galleryPair}>
-                  <div className={styles.galleryTiles}>
-                    <div className={`${styles.galleryTile} ${styles.before}`}>
-                      <span>Before</span>
+          <section className={`${styles.section} ${styles.altSection}`} id="doctors">
+            <div className={styles.container}>
+              <div className={styles.sectionHead}>
+                <h2 className={styles.sectionTitle}>Specialists you can trust</h2>
+                <p className={styles.sectionSub}>Every treatment is led by a qualified specialist, never rushed.</p>
+              </div>
+              <div className={styles.doctorGrid}>
+                {DOCTORS.map((d, i) => (
+                  <article key={d.role} className={styles.doctorCard}>
+                    <div className={styles.doctorPhoto} aria-hidden="true">
+                      <span className={styles.doctorInitial}>{["A", "M", "R"][i]}</span>
+                      <span className={styles.sampleTag}>Sample photo</span>
                     </div>
-                    <div className={`${styles.galleryTile} ${styles.after}`}>
-                      <span>After</span>
+                    <h3>{d.role}</h3>
+                    <p className={styles.doctorSpec}>{d.speciality}</p>
+                  </article>
+                ))}
+              </div>
+            </div>
+          </section>
+
+          <section className={styles.section} id="gallery">
+            <div className={styles.container}>
+              <div className={styles.sectionHead}>
+                <h2 className={styles.sectionTitle}>Real transformations</h2>
+                <p className={styles.sectionSub}>Before and after results from our clinic.</p>
+              </div>
+              <div className={styles.galleryGrid}>
+                {["Aligner journey", "Whitening", "Implant restoration"].map((label) => (
+                  <figure key={label} className={styles.galleryPair}>
+                    <div className={styles.galleryTiles}>
+                      <div className={`${styles.galleryTile} ${styles.before}`}><span>Before</span></div>
+                      <div className={`${styles.galleryTile} ${styles.after}`}><span>After</span></div>
                     </div>
-                  </div>
-                  <figcaption>
-                    {label} <span className={styles.sampleTagInline}>(Sample images)</span>
-                  </figcaption>
-                </figure>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        <section className={`${styles.section} ${styles.altSection}`} id="reviews">
-          <div className={styles.container}>
-            <p className={styles.sectionEyebrow}>Patient stories</p>
-            <h2 className={styles.sectionTitle}>Smiles that speak for us</h2>
-            <div className={styles.reviewGrid}>
-              {REVIEWS.map((r) => (
-                <article key={r.name} className={styles.reviewCard}>
-                  <div className={styles.stars} aria-label="5 out of 5 stars">
-                    {[0, 1, 2, 3, 4].map((i) => (
-                      <StarIcon key={i} className={styles.starIcon} />
-                    ))}
-                  </div>
-                  <p className={styles.reviewQuote}>{r.quote}</p>
-                  <p className={styles.reviewName}>{r.name}</p>
-                </article>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        <section className={`${styles.section} ${styles.appointmentBand}`} id="appointment">
-          <div className={styles.container}>
-            <div className={styles.appointmentWrap}>
-              <div className={styles.appointmentCopy}>
-                <p className={styles.sectionEyebrow}>Book a visit</p>
-                <h2 className={styles.sectionTitle}>Your appointment is one step away</h2>
-                <p className={styles.sectionSub}>
-                  Fill in your details and we will confirm your slot on WhatsApp
-                  within 30 minutes during clinic hours.
-                </p>
-                <ul className={styles.appointmentPoints}>
-                  <li>
-                    <CheckIcon className={styles.checkIcon} />
-                    Free first consultation
-                  </li>
-                  <li>
-                    <CheckIcon className={styles.checkIcon} />
-                    Digital X-ray included
-                  </li>
-                  <li>
-                    <CheckIcon className={styles.checkIcon} />
-                    Easy rescheduling on WhatsApp
-                  </li>
-                </ul>
-              </div>
-              <div className={styles.appointmentCard}>
-                <AppointmentForm />
+                    <figcaption>
+                      {label} <span className={styles.sampleTagInline}>(Sample images)</span>
+                    </figcaption>
+                  </figure>
+                ))}
               </div>
             </div>
-          </div>
-        </section>
+          </section>
 
-        <section className={`${styles.section} ${styles.altSection}`} id="contact">
-          <div className={styles.container}>
-            <p className={styles.sectionEyebrow}>Visit us</p>
-            <h2 className={styles.sectionTitle}>Find us in Banjara Hills</h2>
-            <div className={styles.visitGrid}>
-              <div className={styles.visitInfo}>
-                <div className={styles.infoRow}>
-                  <PinIcon className={styles.infoIcon} />
-                  <div>
-                    <h3>Address</h3>
-                    <p>Road No. 12, Banjara Hills, Hyderabad (Sample)</p>
-                  </div>
+          <section className={`${styles.section} ${styles.altSection}`} id="reviews">
+            <div className={styles.container}>
+              <h2 className={styles.sectionTitle}>Smiles that speak for us</h2>
+              <div className={styles.reviewGrid}>
+                {REVIEWS.map((r, i) => (
+                  <figure key={r.name} className={`${styles.reviewCard} ${i === 0 ? styles.reviewLead : ""}`}>
+                    <div className={styles.stars} aria-label="5 out of 5 stars">
+                      {[0, 1, 2, 3, 4].map((k) => (
+                        <StarIcon key={k} className={styles.starIcon} />
+                      ))}
+                    </div>
+                    <blockquote className={styles.reviewQuote}>{r.quote}</blockquote>
+                    <figcaption className={styles.reviewName}>{r.name}</figcaption>
+                  </figure>
+                ))}
+              </div>
+            </div>
+          </section>
+
+          <section className={`${styles.section} ${styles.appointmentBand}`} id="appointment">
+            <div className={styles.container}>
+              <div className={styles.appointmentWrap}>
+                <div className={styles.appointmentCopy}>
+                  <h2 className={styles.sectionTitle}>Your appointment is one step away</h2>
+                  <p className={styles.sectionSub}>
+                    Fill in your details and we will confirm your slot on WhatsApp
+                    within 30 minutes during clinic hours.
+                  </p>
+                  <ul className={styles.appointmentPoints}>
+                    <li><CheckIcon className={styles.checkIcon} />Free first consultation</li>
+                    <li><CheckIcon className={styles.checkIcon} />Digital X-ray included</li>
+                    <li><CheckIcon className={styles.checkIcon} />Easy rescheduling on WhatsApp</li>
+                  </ul>
                 </div>
-                <div className={styles.infoRow}>
-                  <ClockIcon className={styles.infoIcon} />
-                  <div>
-                    <h3>Clinic hours</h3>
-                    <p>Mon to Sat: 10:00 AM to 8:00 PM</p>
-                    <p>Sunday: 11:00 AM to 2:00 PM</p>
-                  </div>
-                </div>
-                <div className={styles.infoRow}>
-                  <PhoneIcon className={styles.infoIcon} />
-                  <div>
-                    <h3>Call or WhatsApp</h3>
-                    <p>
-                      <a href={DEMO_PHONE_LINK}>{DEMO_PHONE_DISPLAY}</a>
-                    </p>
-                  </div>
+                <div className={styles.appointmentCard}>
+                  <AppointmentForm />
                 </div>
               </div>
-              <div className={styles.mapPlaceholder} aria-hidden="true">
-                <PinIcon className={styles.mapPin} />
-                <p>Interactive map</p>
-                <span className={styles.sampleTag}>Sample</span>
-              </div>
             </div>
-          </div>
-        </section>
+          </section>
 
-        <section className={styles.section} id="faq">
-          <div className={styles.containerNarrow}>
-            <p className={styles.sectionEyebrow}>FAQ</p>
-            <h2 className={styles.sectionTitle}>Common questions</h2>
-            <div className={styles.faqList}>
-              {FAQS.map((f) => (
-                <details key={f.q} className={styles.faqItem}>
-                  <summary>{f.q}</summary>
-                  <p>{f.a}</p>
-                </details>
-              ))}
+          <section className={styles.section} id="contact">
+            <div className={styles.container}>
+              <div className={styles.visitGrid}>
+                <div>
+                  <h2 className={styles.sectionTitle}>Find us in Banjara Hills</h2>
+                  <p className={styles.address}>
+                    <PinIcon className={styles.infoIcon} />
+                    Road No. 12, Banjara Hills, Hyderabad (Sample)
+                  </p>
+                  <table className={styles.hours}>
+                    <caption>Clinic hours</caption>
+                    <tbody>
+                      <tr><th scope="row">Monday to Saturday</th><td>10:00 AM to 8:00 PM</td></tr>
+                      <tr><th scope="row">Sunday</th><td>11:00 AM to 2:00 PM</td></tr>
+                    </tbody>
+                  </table>
+                  <p className={styles.callLine}>
+                    Call or WhatsApp <a href={DEMO_PHONE_LINK}>{DEMO_PHONE_DISPLAY}</a>
+                  </p>
+                </div>
+                <div className={styles.mapPlaceholder} aria-hidden="true">
+                  <span className={styles.mapRoadA} />
+                  <span className={styles.mapRoadB} />
+                  <span className={styles.mapRoadC} />
+                  <span className={styles.mapPinWrap}><PinIcon className={styles.mapPin} /></span>
+                  <span className={styles.sampleTag}>Sample map</span>
+                </div>
+              </div>
             </div>
-          </div>
-        </section>
+          </section>
 
-        <footer className={styles.siteFooter}>
-          <div className={styles.container}>
-            <div className={styles.footerGrid}>
-              <div>
-                <p className={styles.footerLogo}>
-                  <ToothIcon className={styles.footerTooth} />
-                  SmileCare Dental Clinic
-                </p>
-                <p className={styles.footerText}>
-                  Gentle, honest dentistry for the whole family.
-                </p>
-              </div>
-              <div>
-                <h3>Quick links</h3>
-                <ul className={styles.footerLinks}>
-                  <li><a href="#treatments">Treatments</a></li>
-                  <li><a href="#doctors">Doctors</a></li>
-                  <li><a href="#reviews">Reviews</a></li>
-                  <li><a href="#appointment">Book a visit</a></li>
-                </ul>
-              </div>
-              <div>
-                <h3>Clinic hours</h3>
-                <p className={styles.footerText}>Mon to Sat: 10 AM to 8 PM</p>
-                <p className={styles.footerText}>Sunday: 11 AM to 2 PM</p>
-                <p className={styles.footerText}>
-                  <a href={DEMO_PHONE_LINK}>{DEMO_PHONE_DISPLAY}</a>
-                </p>
+          <section className={`${styles.section} ${styles.altSection}`} id="faq">
+            <div className={`${styles.container} ${styles.faqWrap}`}>
+              <h2 className={styles.sectionTitle}>Common questions</h2>
+              <div className={styles.faqList}>
+                {FAQS.map((f) => (
+                  <details key={f.q} className={styles.faqItem}>
+                    <summary>{f.q}</summary>
+                    <p>{f.a}</p>
+                  </details>
+                ))}
               </div>
             </div>
-            <p className={styles.footerBottom}>
-              © 2026 SmileCare Dental Clinic. This is a fictional sample website.
-            </p>
-          </div>
-        </footer>
-      </div>
-    </DemoShell>
+          </section>
+
+          <footer className={styles.siteFooter}>
+            <div className={styles.container}>
+              <div className={styles.footerGrid}>
+                <div>
+                  <p className={styles.footerLogo}>
+                    <ToothIcon className={styles.footerTooth} />
+                    SmileCare Dental Clinic
+                  </p>
+                  <p className={styles.footerText}>Gentle, honest dentistry for the whole family.</p>
+                </div>
+                <div>
+                  <h3>Quick links</h3>
+                  <ul className={styles.footerLinks}>
+                    <li><a href="#treatments">Treatments</a></li>
+                    <li><a href="#doctors">Doctors</a></li>
+                    <li><a href="#reviews">Reviews</a></li>
+                    <li><a href="#appointment">Book a visit</a></li>
+                  </ul>
+                </div>
+                <div>
+                  <h3>Clinic hours</h3>
+                  <p className={styles.footerText}>Mon to Sat: 10 AM to 8 PM</p>
+                  <p className={styles.footerText}>Sunday: 11 AM to 2 PM</p>
+                  <p className={styles.footerText}><a href={DEMO_PHONE_LINK}>{DEMO_PHONE_DISPLAY}</a></p>
+                </div>
+              </div>
+              <p className={styles.footerBottom}>© 2026 SmileCare Dental Clinic. This is a fictional sample website.</p>
+            </div>
+          </footer>
+        </div>
+      </DemoShell>
     </>
   );
 }

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Image from "next/image";
 import styles from "./page.module.css";
 import {
   DEMO_PHONE_DISPLAY,
@@ -160,6 +161,16 @@ export default function DemoClient() {
           <div className={styles.heroCtas}>
             <a href="#reserve" className={styles.ctaBtnLarge}>Reserve a Table</a>
             <a href="#menu" className={styles.ghostBtn}>View Menu</a>
+          </div>
+          <div className={styles.stamp}>
+            <span className={styles.stampPhoto}>
+              <Image src="/images/demos/biryani.webp" alt="A bowl of chicken dum biryani with fried onions, cashews and mint" fill sizes="320px" priority className={styles.stampImg} />
+            </span>
+            <span className={styles.stampBadge}>
+              <span>Today&rsquo;s special</span>
+              <strong>Dum Biryani</strong>
+              <span>₹299</span>
+            </span>
           </div>
           <div className={styles.heroStats}>
             <div><strong>4.8</strong><span>Sample rating</span></div>

@@ -494,10 +494,16 @@ export default function MajorProjectsPage() {
       <section className={styles.faq} aria-labelledby="major-faq-heading">
         <div className="container">
           <Reveal className={styles.faqInner}>
-            <p className={styles.sectionEyebrow}>FAQ</p>
+            <div className={styles.faqHead}>
             <h2 id="major-faq-heading" className={styles.sectionTitle}>
               Common questions
             </h2>
+              <div className={styles.faqAside}>
+                <p>Not answered here?</p>
+                <a href={WHATSAPP_LINK} target="_blank" rel="noopener noreferrer" className={styles.faqAsideBtn}>Ask us on WhatsApp</a>
+                <small>A person replies, not a bot.</small>
+              </div>
+            </div>
             <div className={styles.faqList}>
               {FAQS.map((faq) => (
                 <details key={faq.question} className={styles.faqItem}>
@@ -562,8 +568,7 @@ export default function MajorProjectsPage() {
             </h2>
             <p className={styles.ctaText}>
               Send your topic, abstract, or just your branch and deadline. You
-              will have a detailed quote with scope and timeline within 24
-              hours.
+              will have a detailed quote with scope and timeline.
             </p>
             <div className={styles.ctaActions}>
               <Link href="/start-a-project" className={styles.ctaPrimaryLight}>

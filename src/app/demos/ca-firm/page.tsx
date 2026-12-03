@@ -1,5 +1,9 @@
 import DemoShell from "@/components/DemoShell/DemoShell";
 import CaFirmDemo from "./demo";
+import { IBM_Plex_Serif, IBM_Plex_Sans } from "next/font/google";
+
+const display = IBM_Plex_Serif({ subsets: ["latin"], weight: ["400", "500", "600"], variable: "--ca-display", display: "swap" });
+const body = IBM_Plex_Sans({ subsets: ["latin"], weight: ["400", "500", "600"], variable: "--ca-body", display: "swap" });
 import JsonLd from "@/components/JsonLd";
 import { webPageSchema, breadcrumbSchema, createPageMetadata } from "@/lib/seo";
 
@@ -30,7 +34,9 @@ export default function Page() {
     <DemoShell businessName="Verma & Associates"
       industryPath="/websites-for-cas"
       industryLabel="CA firms">
-      <CaFirmDemo />
+      <div className={`${display.variable} ${body.variable}`}>
+        <CaFirmDemo />
+      </div>
     </DemoShell>
     </>
   );

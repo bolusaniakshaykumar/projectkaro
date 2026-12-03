@@ -289,7 +289,7 @@ function Reveal({
   delay?: number;
 }) {
   const ref = useRef<HTMLDivElement | null>(null);
-  const [visible, setVisible] = useState(false);
+  const [visible, setVisible] = useState(true); // v2: visible on first paint
 
   useEffect(() => {
     const el = ref.current;
@@ -357,34 +357,6 @@ function CtaButtons({ light = false }: { light?: boolean }) {
       >
         <Icon name="phone" size={17} /> Chat on WhatsApp
       </a>
-    </div>
-  );
-}
-
-function TrustRow({ ratingLabel }: { ratingLabel?: string }) {
-  return (
-    <div className={styles.trustRow}>
-      <span className={styles.avatars} aria-hidden="true">
-        <span className={`${styles.avatar} ${styles.avatar1}`}>A</span>
-        <span className={`${styles.avatar} ${styles.avatar2}`}>R</span>
-        <span className={`${styles.avatar} ${styles.avatar3}`}>S</span>
-      </span>
-      <span className={styles.trustItem}>
-        <span className={styles.trustCheck}>
-          <Icon name="check" size={13} strokeWidth={2.4} />
-        </span>
-        Proposal within 24 hours
-      </span>
-      {ratingLabel && (
-        <span className={styles.trustItem}>
-          <span className={styles.stars} aria-hidden="true">
-            {[0, 1, 2, 3, 4].map((i) => (
-              <Icon key={i} name="star" size={14} filled />
-            ))}
-          </span>
-          {ratingLabel}
-        </span>
-      )}
     </div>
   );
 }
@@ -606,24 +578,18 @@ function Mockup({ content }: { content: IndustryPageContent }) {
 /* ------------------------------------------------------------------ */
 
 function Ticker({ items }: { items: string[] }) {
+  // v2: a static, readable list (it used to scroll as a duplicated marquee).
   if (items.length === 0) return null;
-  const list = (hidden: boolean) => (
-    <ul className={styles.tickerList} aria-hidden={hidden ? true : undefined}>
-      {items.map((t, i) => (
-        <li key={i} className={styles.tickerItem}>
-          <span>{t}</span>
-          <span className={styles.tickDot} aria-hidden="true">
-            •
-          </span>
-        </li>
-      ))}
-    </ul>
-  );
   return (
     <div className={styles.ticker}>
-      <div className={styles.tickerTrack}>
-        {list(false)}
-        {list(true)}
+      <div className="container">
+        <ul className={styles.tickerList} aria-label="Who this is for">
+          {items.map((t, i) => (
+            <li key={i} className={styles.tickerItem}>
+              {t}
+            </li>
+          ))}
+        </ul>
       </div>
     </div>
   );
@@ -788,7 +754,7 @@ export default function IndustryPage({ content }: { content: IndustryPageContent
       </nav>
 
       {/* 2. Hero */}
-      <section className={`${styles.hero} ${compact ? styles.heroCentered : ""}`}>
+      <section className={`${styles.hero} ${compact && !priceFirst ? styles.heroCentered : ""} ${compact && priceFirst ? styles.heroSplit : ""}`}>
         <div className="container">
           <Reveal>
             <div className={styles.heroGrid}>
@@ -798,20 +764,20 @@ export default function IndustryPage({ content }: { content: IndustryPageContent
                 <p className={styles.intro}>{content.intro}</p>
                 <CtaButtons />
                 {content.heroNote && <p className={styles.heroNote}>{content.heroNote}</p>}
-                <TrustRow ratingLabel={content.ratingLabel} />
               </div>
               {!compact && (
                 <div className={styles.heroVisual}>
                   <Mockup content={content} />
                 </div>
               )}
+              {compact && priceFirst && <div className={styles.heroPrice}>{renderPricingCard(true)}</div>}
             </div>
           </Reveal>
         </div>
       </section>
 
       {/* 8b. Price-first compact band */}
-      {priceFirst && (
+      {priceFirst && !compact && (
         <section className={styles.priceBandSection} aria-label="Pricing summary">
           <div className="container">
             <Reveal>{renderPricingCard(true)}</Reveal>
@@ -929,7 +895,7 @@ export default function IndustryPage({ content }: { content: IndustryPageContent
               ))}
             </ol>
           ) : (
-            <div className={styles.bento}>
+            <div className={`${styles.bento} ${content.solutions.length === 3 ? styles.bentoThree : ""}`}>
               {content.solutions.map((s, i) => (
                 <Reveal key={i} delay={i * 90} className={i === 0 ? styles.bentoLead : ""}>
                   <article className={`${styles.bentoCard} ${i === 0 ? styles.bentoCardLead : ""}`}>

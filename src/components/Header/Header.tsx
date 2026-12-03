@@ -50,19 +50,23 @@ const NAV_GROUPS: NavGroup[] = [
       { href: "/btech-final-year-projects-hyderabad", label: "B.Tech Final Year Projects in Hyderabad" },
       { href: "/cse-projects-hyderabad", label: "CSE Projects in Hyderabad" },
       { href: "/ai-ml-projects-hyderabad", label: "AI & ML Projects in Hyderabad" },
+      { href: "/mtech-projects-hyderabad", label: "M.Tech Projects in Hyderabad" },
+      { href: "/plagiarism-check-report", label: "Plagiarism Check Report" },
+      { href: "/ai-content-detection-report", label: "AI Content Detection Report" },
       { href: "/academic-projects/major-projects", label: "Major Projects" },
       { href: "/academic-projects/minor-projects", label: "Minor Projects" },
     ],
   },
 ];
 
-/* Top-level links: Home and About lead, then the groups, then How It Works
+/* Top-level links: Home and About lead, then the groups, then Demos, How It Works
    and Blogs, with the Get a Quote button last. */
 const TOP_LINKS: NavChild[] = [
   { href: "/", label: "Home" },
   { href: "/about", label: "About" },
 ];
 
+const DEMOS_HREF = "/demos";
 const HOW_IT_WORKS_HREF = "/how-it-works";
 const BLOGS_HREF = "/blogs";
 const CTA_HREF = "/start-a-project";
@@ -199,6 +203,7 @@ export default function Header() {
 
   const isBlogsActive = matches(BLOGS_HREF, pathname);
   const isHowItWorksActive = matches(HOW_IT_WORKS_HREF, pathname);
+  const isDemosActive = matches(DEMOS_HREF, pathname);
   const isCtaActive = pathname === CTA_HREF;
 
   return (
@@ -329,12 +334,22 @@ export default function Header() {
               })}
               <li>
                 <Link
+                  href={DEMOS_HREF}
+                  className={`${styles.navLink} ${isDemosActive ? styles.navLinkActive : ""}`}
+                  aria-current={isDemosActive ? "page" : undefined}
+                  onClick={closeMenu}
+                >
+                  Demos
+                </Link>
+              </li>
+              <li>
+                <Link
                   href={HOW_IT_WORKS_HREF}
                   className={`${styles.navLink} ${isHowItWorksActive ? styles.navLinkActive : ""}`}
                   aria-current={isHowItWorksActive ? "page" : undefined}
                   onClick={closeMenu}
                 >
-                  How It Works
+                  How it works
                 </Link>
               </li>
               <li>
@@ -356,7 +371,7 @@ export default function Header() {
                   aria-current={isCtaActive ? "page" : undefined}
                   onClick={closeMenu}
                 >
-                  Get a Quote
+                  Get a quote
                 </Link>
               </li>
             </ul>

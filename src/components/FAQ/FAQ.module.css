@@ -1,257 +1,41 @@
-/* ============================================================
-   FAQ - sticky sidebar + single-column accordion
-   Matches the websites-for-businesses FAQ design.
-   ============================================================ */
-.faq {
-  padding: 5.5rem 0;
-  background: var(--paper);
-}
+.faq { padding: 4.5rem 0; }
+@media (min-width: 768px) { .faq { padding: 6.5rem 0; } }
 
-@media (min-width: 768px) {
-  .faq {
-    padding: 6rem 0;
-  }
-}
+.faqLayout { display: grid; gap: 2.5rem; }
+@media (min-width: 960px) { .faqLayout { grid-template-columns: 0.8fr 1.2fr; gap: 4rem; align-items: start; } .faqAside { position: sticky; top: 104px; } }
 
-/* Layout: sticky sidebar + accordion list */
-.faqLayout {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 2.5rem;
-  align-items: start;
+.title { margin: 0 0 1rem; font-size: var(--h2); }
+.faqSub { margin: 0 0 1.5rem; color: var(--ink-soft); max-width: 40ch; }
+.whatsappLink {
+  display: inline-flex; align-items: center; min-height: 48px; padding: 0 1.25rem;
+  font-weight: 600; color: #fff; background: var(--whatsapp); border-radius: var(--radius);
 }
+.whatsappLink:hover { color: #fff; background: #0e7a40; }
+.note { margin: 0.75rem 0 0; font-size: var(--text-sm); color: var(--ink-muted); }
 
-@media (min-width: 1000px) {
-  .faqLayout {
-    grid-template-columns: 5fr 7fr;
-    gap: 4rem;
-  }
-
-  .faqAside {
-    position: sticky;
-    top: 6rem;
-  }
-}
-
-/* ---- Sidebar ---- */
-.eyebrow {
-  display: inline-block;
-  font-size: 0.6875rem;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--brand);
-  margin: 0 0 1rem;
-}
-
-.title {
-  font-family: var(--font-display);
-  font-size: clamp(1.875rem, 3.2vw, 2.5rem);
-  font-weight: 600;
-  letter-spacing: -0.02em;
-  color: var(--ink);
-  margin: 0;
-  line-height: 1.15;
-  text-wrap: balance;
-}
-
-.faqSub {
-  font-size: 1rem;
-  line-height: 1.7;
-  color: var(--ink-soft);
-  margin: 0.75rem 0 0;
-}
-
-/* WhatsApp contact card */
-.whatsappCard {
-  display: flex;
-  align-items: center;
-  gap: 0.9rem;
-  margin-top: 1.5rem;
-  padding: 1.1rem 1.25rem;
-  background: var(--paper-soft);
-  border: 1px solid var(--line);
-  border-radius: 16px;
-  text-decoration: none;
-  transition: border-color 0.25s ease, transform 0.25s ease, box-shadow 0.25s ease;
-}
-
-.whatsappCard:hover {
-  border-color: var(--brand);
-  transform: translateY(-2px);
-  box-shadow: 0 16px 32px -24px rgba(30, 86, 232, 0.45);
-  text-decoration: none;
-}
-
-.whatsappCard:focus-visible {
-  outline: 2px solid var(--brand);
-  outline-offset: 3px;
-}
-
-.whatsappIcon {
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  background: var(--brand);
-  color: #ffffff;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-}
-
-.whatsappText {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-}
-
-.whatsappText strong {
-  display: block;
-  font-size: 1rem;
-  font-weight: 700;
-  color: var(--ink);
-}
-
-.whatsappText small {
-  display: block;
-  font-size: 0.8125rem;
-  color: var(--ink-muted-strong);
-  margin-top: 0.15rem;
-}
-
-.whatsappArrow {
-  color: var(--ink-muted-strong);
-  flex-shrink: 0;
-  transition: color 0.25s ease, transform 0.25s ease;
-}
-
-.whatsappCard:hover .whatsappArrow {
-  color: var(--brand);
-  transform: translateX(3px);
-}
-
-/* Reassurance bullets */
-.reassurance {
-  list-style: none;
-  margin: 1.5rem 0 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 0.7rem;
-}
-
-.reassurance li {
-  display: flex;
-  align-items: center;
-  gap: 0.65rem;
-  font-size: 0.9375rem;
-  font-weight: 600;
-  color: var(--ink);
-  line-height: 1.5;
-}
-
-.reassurance svg {
-  color: var(--brand);
-  flex-shrink: 0;
-}
-
-/* ---- Single-column accordion ---- */
-.faqList {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 0.85rem;
-  min-width: 0;
-}
-
-.faqItem {
-  border: 1px solid var(--line);
-  border-radius: 14px;
-  background: var(--paper-soft);
-  overflow: hidden;
-  transition: border-color 0.25s ease, background-color 0.25s ease;
-}
-
-.faqItem[data-open="true"] {
-  border-color: var(--brand);
-  background: var(--paper);
-}
+.faqList { margin: 0; padding: 0; list-style: none; border-top: 2px solid var(--ink); }
+.faqItem { border-bottom: 1px solid var(--line); }
+.faqHeading { margin: 0; font-size: inherit; font-stretch: 100%; letter-spacing: 0; line-height: inherit; }
 
 .faqQuestion {
-  width: 100%;
-  min-height: 44px;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 1rem;
-  padding: 1.15rem 1.35rem;
-  font-family: inherit;
-  font-weight: 700;
-  font-size: 1rem;
-  line-height: 1.5;
-  color: var(--ink);
-  text-align: left;
-  background: none;
-  border: none;
-  cursor: pointer;
-  list-style: none;
-  transition: color 0.2s ease;
+  display: flex; align-items: center; justify-content: space-between; gap: 1.5rem;
+  width: 100%; min-height: 64px; padding: 1.1rem 0;
+  font: inherit; font-size: 1.0625rem; font-weight: 600; text-align: left; color: var(--ink);
+  background: none; border: 0; cursor: pointer;
 }
+.faqQuestion:hover { color: var(--brand); }
 
-.faqQuestion:hover {
-  color: var(--brand-deep);
-}
+/* Plus that becomes a minus: the vertical bar collapses when open. */
+.icon { position: relative; flex-shrink: 0; width: 14px; height: 14px; }
+.icon::before, .icon::after { content: ""; position: absolute; background: currentColor; transition: transform var(--transition-base); }
+.icon::before { left: 0; right: 0; top: 6px; height: 2px; }
+.icon::after { top: 0; bottom: 0; left: 6px; width: 2px; }
+.faqItem[data-open="true"] .icon::after { transform: scaleY(0); }
 
-.faqQuestion:focus-visible {
-  outline: 2px solid var(--brand);
-  outline-offset: -2px;
-}
+/* Answers stay in the DOM (crawlable) and expand with a grid-row transition. */
+.faqAnswerWrap { display: grid; grid-template-rows: 0fr; transition: grid-template-rows var(--transition-smooth); }
+.faqItem[data-open="true"] .faqAnswerWrap { grid-template-rows: 1fr; }
+.faqAnswer { overflow: hidden; }
+.faqAnswer p { margin: 0; padding: 0 2.5rem 1.5rem 0; color: var(--ink-soft); max-width: var(--measure); }
 
-.faqQuestion svg {
-  flex-shrink: 0;
-  color: var(--brand-deep);
-  transition: transform 0.3s ease;
-}
-
-.faqItem[data-open="true"] .faqQuestion svg {
-  transform: rotate(180deg);
-}
-
-.faqAnswerWrap {
-  display: grid;
-  grid-template-rows: 0fr;
-  transition: grid-template-rows 0.25s ease-out;
-  overflow: hidden;
-}
-
-.faqItem[data-open="true"] .faqAnswerWrap {
-  grid-template-rows: 1fr;
-}
-
-.faqAnswer {
-  min-height: 0;
-  overflow: hidden;
-}
-
-.faqAnswer p {
-  margin: 0;
-  padding: 0 1.35rem 1.35rem;
-  font-size: 0.975rem;
-  line-height: 1.7;
-  color: var(--ink-soft);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .faqItem,
-  .faqQuestion,
-  .faqQuestion svg,
-  .faqAnswerWrap,
-  .whatsappCard,
-  .whatsappArrow {
-    transition: none;
-  }
-}
+@media (prefers-reduced-motion: reduce) { .faqAnswerWrap, .icon::before, .icon::after { transition: none; } }

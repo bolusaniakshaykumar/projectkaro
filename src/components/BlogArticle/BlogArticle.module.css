@@ -268,3 +268,16 @@
     padding: 2rem 1.25rem;
   }
 }
+
+/* v2 overrides */
+.eyebrow, .ctaBandEyebrow { text-transform: none; letter-spacing: 0.01em; font-stretch: var(--stretch-label); }
+.ctaBand { border-radius: 0; }
+.ctaBandPrimary, .ctaBandSecondary { border-radius: var(--radius); box-shadow: none; }
+.ctaBandPrimary:hover { box-shadow: none; }
+
+/* v2: article header ruled like a title block; FAQ-style h3s get a rule. */
+.header { padding-bottom: 1.75rem; border-bottom: 2px solid var(--ink); margin-bottom: 2.25rem; }
+.title { letter-spacing: -0.03em; }
+.article h2 { padding-top: 1.5rem; border-top: 1px solid var(--line); }
+.article > h2:first-child { border-top: 0; padding-top: 0; }
+.article blockquote { border-left: 3px solid var(--brand); background: var(--paper-soft); border-radius: 0; }

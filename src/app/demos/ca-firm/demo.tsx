@@ -253,30 +253,27 @@ export default function CaFirmDemo() {
                   </li>
                 </ul>
               </div>
-              <div className={styles.heroVisual} aria-hidden="true">
+              <div className={styles.heroVisual}>
                 <div className={styles.heroCard}>
-                  <p className={styles.heroCardTitle}>This quarter, done for you</p>
-                  <div className={styles.heroCardRow}>
-                    <span className={styles.heroCardCheck}><CheckIcon /></span>
-                    <div>
-                      <p>Income tax return filed</p>
-                      <small>Verified and acknowledged</small>
-                    </div>
-                  </div>
-                  <div className={styles.heroCardRow}>
-                    <span className={styles.heroCardCheck}><CheckIcon /></span>
-                    <div>
-                      <p>GST returns reconciled</p>
-                      <small>GSTR-1, GSTR-3B matched</small>
-                    </div>
-                  </div>
-                  <div className={styles.heroCardRow}>
-                    <span className={styles.heroCardCheck}><CheckIcon /></span>
-                    <div>
-                      <p>Books closed monthly</p>
-                      <small>MIS report shared</small>
-                    </div>
-                  </div>
+                  <p className={styles.heroCardTitle}>Due dates we track for you <span>(Sample)</span></p>
+                  <table className={styles.dueTable}>
+                    <tbody>
+                      {[
+                        ["7", "Dec", "TDS deposit for November"],
+                        ["11", "Dec", "GSTR-1 for November"],
+                        ["15", "Dec", "Advance tax, third instalment"],
+                        ["20", "Dec", "GSTR-3B for November"],
+                        ["31", "Dec", "Belated and revised income tax returns"],
+                      ].map(([d, m, what]) => (
+                        <tr key={d + what}>
+                          <th scope="row"><strong>{d}</strong><span>{m}</span></th>
+                          <td>{what}</td>
+                          <td className={styles.heroCardCheck}><CheckIcon /></td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                  <p className={styles.heroCardRow}>Reminders reach you a week ahead, and we file before the date.</p>
                 </div>
               </div>
             </div>

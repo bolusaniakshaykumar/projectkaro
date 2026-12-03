@@ -8,6 +8,7 @@ import {
   type ReactNode,
 } from "react";
 import Link from "next/link";
+import { STUDIO_FACTS } from "@/lib/studio-facts";
 import { WHATSAPP_LINK } from "@/lib/site-config";
 import styles from "./ServicePage.module.css";
 
@@ -116,7 +117,7 @@ function Reveal({
   delay?: number;
 }) {
   const ref = useRef<HTMLDivElement | null>(null);
-  const [visible, setVisible] = useState(false);
+  const [visible, setVisible] = useState(true); // v2: visible on first paint
 
   useEffect(() => {
     const el = ref.current;
@@ -572,7 +573,6 @@ function ShowcasePage({ content }: { content: ServicePageContent }) {
       </section>
 
       {/* 2. Ticker */}
-      <Ticker items={content.ticker} />
 
       {/* 3. Journey timeline */}
       {content.journey && content.journeyHeading && (
@@ -919,24 +919,52 @@ function LegacyServicePage({ content }: { content: ServicePageContent }) {
 
       <section className={styles.legacyHero}>
         <div className="container">
-          <p className={styles.eyebrow}>{content.eyebrow}</p>
-          <h1 className={styles.title}>{content.title}</h1>
-          <p className={styles.intro}>{content.intro}</p>
-          <CtaButtons />
-          {content.heroNote && (
-            <p className={styles.heroNote}>{content.heroNote}</p>
-          )}
+          <div className={styles.legacyHeroGrid}>
+            <div>
+              <p className={styles.eyebrow}>{content.eyebrow}</p>
+              <h1 className={styles.title}>{content.title}</h1>
+              <p className={styles.intro}>{content.intro}</p>
+              <CtaButtons />
+              {content.heroNote && (
+                <p className={styles.heroNote}>{content.heroNote}</p>
+              )}
+            </div>
+            <dl className={styles.titleBlock} aria-label="ProjectKaro at a glance">
+              <div className={styles.titleBlockHead}>
+                <dt>Studio</dt>
+                <dd>ProjectKaro, {STUDIO_FACTS.city}</dd>
+              </div>
+              <div>
+                <dt>Students mentored</dt>
+                <dd>{STUDIO_FACTS.studentsMentored}</dd>
+              </div>
+              <div>
+                <dt>Projects delivered</dt>
+                <dd>{STUDIO_FACTS.projects}</dd>
+              </div>
+              <div>
+                <dt>Quote</dt>
+                <dd>Detailed, in writing</dd>
+              </div>
+              <div>
+                <dt>Registered</dt>
+                <dd>{STUDIO_FACTS.registration}</dd>
+              </div>
+            </dl>
+          </div>
         </div>
       </section>
 
       <section className={styles.section} aria-labelledby="legacy-pains">
-        <div className="container">
+        <div className={`container ${styles.legacySplit}`}>
+          <div className={styles.legacySplitHead}>
           <h2 id="legacy-pains" className={styles.sectionTitle}>
             {content.painsHeading}
           </h2>
           {content.painsIntro && (
             <p className={styles.sectionIntro}>{content.painsIntro}</p>
           )}
+          </div>
           <ul className={styles.legacyPains}>
             {content.pains.map((p, i) => (
               <li key={i} className={styles.legacyPainRow}>
@@ -1026,11 +1054,17 @@ function LegacyServicePage({ content }: { content: ServicePageContent }) {
         aria-labelledby="legacy-faq"
       >
         <div className="container">
-          <div className={styles.faqCenter}>
-            <p className={styles.eyebrow}>FAQ</p>
-            <h2 id="legacy-faq" className={styles.sectionTitle}>
-              Frequently asked questions
-            </h2>
+          <div className={styles.legacyFaq}>
+            <div className={styles.faqHead}>
+              <h2 id="legacy-faq" className={styles.sectionTitle}>
+                Frequently asked questions
+              </h2>
+              <div className={styles.faqAside}>
+                <p>Not answered here?</p>
+                <a href={WHATSAPP_LINK} target="_blank" rel="noopener noreferrer" className={styles.faqAsideBtn}>Ask us on WhatsApp</a>
+                <small>A person replies, not a bot.</small>
+              </div>
+            </div>
             <ul className={styles.faqList}>
               {content.faqs.map((f, i) => (
                 <li
@@ -1066,13 +1100,17 @@ function LegacyServicePage({ content }: { content: ServicePageContent }) {
         </div>
       </section>
 
-      <section className={styles.ctaBand} aria-labelledby="legacy-cta">
+      <section className={styles.legacyCta} aria-labelledby="legacy-cta">
         <div className="container">
-          <h2 id="legacy-cta" className={styles.ctaTitle}>
-            {content.ctaHeading}
-          </h2>
-          <p className={styles.ctaText}>{content.ctaText}</p>
-          <CtaButtons light />
+          <div className={styles.legacyCtaSheet}>
+            <div>
+              <h2 id="legacy-cta" className={styles.ctaTitle}>
+                {content.ctaHeading}
+              </h2>
+              <p className={styles.ctaText}>{content.ctaText}</p>
+            </div>
+            <CtaButtons light />
+          </div>
         </div>
       </section>
 

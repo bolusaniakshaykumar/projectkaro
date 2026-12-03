@@ -24,8 +24,8 @@
   gap: 0.55rem;
   font-size: 0.75rem;
   font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  letter-spacing: 0.01em;
+  text-transform: none;
   color: var(--brand-deep);
   background: var(--brand-tint);
   border: 1px solid var(--line);
@@ -75,7 +75,7 @@
   font-size: 0.8125rem;
   font-weight: 700;
   letter-spacing: 0.04em;
-  text-transform: uppercase;
+  text-transform: none;
   color: var(--ink);
   padding-left: 1rem;
   border-left: 2px solid var(--brand);
@@ -191,8 +191,8 @@
   display: block;
   font-size: 0.6875rem;
   font-weight: 800;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  letter-spacing: 0.01em;
+  text-transform: none;
   color: var(--brand-deep);
   margin-bottom: 0.35rem;
 }
@@ -228,8 +228,8 @@
 .neverEyebrow {
   font-size: 0.75rem;
   font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  letter-spacing: 0.01em;
+  text-transform: none;
   color: var(--brand-deep);
   margin: 0 0 0.75rem;
 }

@@ -32,7 +32,7 @@ export function Reveal({
   delay?: number;
 }) {
   const ref = useRef<HTMLDivElement | null>(null);
-  const [visible, setVisible] = useState(false);
+  const [visible, setVisible] = useState(true); // v2: visible on first paint
 
   useEffect(() => {
     const el = ref.current;

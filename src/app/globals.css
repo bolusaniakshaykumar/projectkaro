@@ -4,62 +4,77 @@
    The legacy --color-* / --font-heading aliases keep files owned by other
    workers (page modules, StartProjectForm) rendering correctly in light. */
 
+/* ProjectKaro v2 — "drawing sheet" design system.
+   One family (Archivo, variable width + weight), white paper, navy ink, one blue.
+   Legacy variable names are kept and remapped so every page module follows the new system. */
+
 :root {
-  /* ---- Design contract tokens ---- */
+  /* ---- Core palette ---- */
   --paper: #ffffff;
-  --paper-soft: #f6f9fe;
-  --ink: #0d1526;
-  --ink-soft: #3d4a63;
-  --ink-muted: #6b7a94;
-  --ink-muted-strong: #5d6d88;
+  --paper-soft: #f5f7fc;
+  --grid: #e6ecf7;
+  --ink: #10213f;
+  --ink-soft: #4b5874;
+  --ink-muted: #66728c;
+  --ink-muted-strong: #56627d;
   --brand: #1e56e8;
-  --brand-deep: #123fae;
+  --brand-deep: #1546c4;
   --brand-vivid: #2f6bf0;
-  --brand-tint: #eaf0fe;
-  --line: #e2e8f3;
-  --line-soft: #edf1f8;
-  --success: #0e9f6e;
+  --brand-tint: #edf2fe;
+  --sheet: #0e3594;          /* the one dark "blueprint sheet" surface */
+  --sheet-line: rgba(255, 255, 255, 0.22);
+  --whatsapp: #128c4a;
+  --line: #dbe3f1;
+  --line-soft: #e9eef7;
+  --success: #128c4a;
   --danger: #b42318;
 
-  /* ---- Text tiers on dark surfaces (footer, stakes ledger) ---- */
-  --ink-invert: #c3cde1;
-  --ink-invert-muted: #8fa0bf;
+  /* ---- Text on the sheet (dark) surface ---- */
+  --ink-invert: #d6e1fb;
+  --ink-invert-muted: #a9bce8;
+  --ledger-bg: var(--sheet);
+  --ledger-text: #ffffff;
+  --ledger-muted: #c9d6f6;
+  --ledger-accent: #ffffff;
 
-  /* ---- Stakes ledger: dark editorial section tokens ---- */
-  --ledger-bg: #0d1526;
-  --ledger-text: #eef2fb;
-  --ledger-muted: #b9c5dd;
-  --ledger-accent: #9db9ff;
-
-  /* ---- Stream C: semantic state + system tokens (additive) ---- */
-  --font-mono: ui-monospace, "SF Mono", "Cascadia Code", Menlo, Consolas, "Liberation Mono", monospace;
+  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
   --on-brand: #ffffff;
   --on-brand-soft: #dbe6ff;
   --state-error-bg: #fef3f2;
-  --state-success-bg: #ecfdf5;
+  --state-success-bg: #ecf8f1;
   --state-info-bg: var(--brand-tint);
   --container-narrow: 72rem;
-  --focus-ring: 0 0 0 3px var(--brand-tint);
+  --focus-ring: 0 0 0 3px rgba(30, 86, 232, 0.35);
 
-  /* ---- Typography ---- */
-  --font-sans: var(--font-inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, sans-serif);
-  --font-display: var(--font-fraunces, Georgia, "Times New Roman", serif);
+  /* ---- Typography: one family, used through its width axis ---- */
+  --font-sans: var(--font-archivo), "Helvetica Neue", Arial, sans-serif;
+  --font-display: var(--font-archivo), "Helvetica Neue", Arial, sans-serif;
   --font-heading: var(--font-display);
+  --stretch-display: 118%;
+  --stretch-label: 84%;
+  --text-xs: 0.8125rem;
+  --text-sm: 0.9375rem;
+  --text-base: 1.0625rem;
+  --text-lg: 1.25rem;
+  --h3: clamp(1.25rem, 1.1rem + 0.5vw, 1.5rem);
+  --h2: clamp(1.75rem, 1.35rem + 1.6vw, 2.75rem);
+  --h1: clamp(2.25rem, 1.6rem + 2.8vw, 3.75rem);
+  --measure: 68ch;
 
   /* ---- Layout ---- */
   --max-width: 1200px;
-  --spacing-section: 6rem;
-  --radius: 6px;
-  --radius-lg: 10px;
-  --radius-xl: 16px;
+  --spacing-section: 6.5rem;
+  --radius: 4px;
+  --radius-lg: 4px;
+  --radius-xl: 6px;
   --radius-full: 9999px;
-  --shadow-sm: 0 1px 2px rgba(13, 21, 38, 0.06);
-  --shadow-md: 0 2px 8px rgba(13, 21, 38, 0.08);
+  --shadow-sm: none;
+  --shadow-md: none;
   --transition-fast: 0.12s ease;
-  --transition-base: 0.2s ease;
-  --transition-smooth: 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-base: 0.18s ease;
+  --transition-smooth: 0.22s cubic-bezier(0.2, 0, 0, 1);
 
-  /* ---- Legacy aliases (light values) for files owned by other workers ---- */
+  /* ---- Legacy aliases ---- */
   --color-bg: var(--paper);
   --color-bg-section: var(--paper-soft);
   --color-bg-elevated: var(--paper);
@@ -72,14 +87,14 @@
   --color-accent-hover: var(--brand-deep);
   --color-accent-deep: var(--brand-deep);
   --color-accent-light: var(--brand-tint);
-  --color-accent-subtle: rgba(30, 86, 232, 0.12);
+  --color-accent-subtle: rgba(30, 86, 232, 0.1);
   --color-border: var(--line);
   --color-border-light: var(--line-soft);
   --color-success: var(--success);
   --color-violet: var(--brand);
-  --shadow-lg: 0 8px 24px rgba(13, 21, 38, 0.1);
-  --shadow-button: 0 2px 6px rgba(30, 86, 232, 0.22);
-  --shadow-button-hover: 0 4px 12px rgba(30, 86, 232, 0.3);
+  --shadow-lg: none;
+  --shadow-button: none;
+  --shadow-button-hover: none;
 }
 
 *,
@@ -88,21 +103,32 @@
   box-sizing: border-box;
 }
 
+/* Height of the sticky site header, so other sticky bars and anchor jumps sit below it. */
+:root { --site-header-h: 64px; }
+@media (min-width: 1100px) { :root { --site-header-h: 72px; } }
+
 html {
   scroll-behavior: smooth;
+  scroll-padding-top: calc(var(--site-header-h) + 16px);
+  /* clip, not hidden: hidden makes html a scroll container and breaks the sticky header. */
   overflow-x: hidden;
+  overflow-x: clip;
 }
+/* Demo pages carry their own sticky bar under the site header. */
+html:has([class*="badgeBar"]) { scroll-padding-top: calc(var(--site-header-h) + 84px); }
 
 body {
   margin: 0;
   font-family: var(--font-sans);
-  font-size: 1rem;
-  line-height: 1.65;
+  font-size: var(--text-base);
+  line-height: 1.6;
   color: var(--ink);
+  font-optical-sizing: auto;
   background-color: var(--paper);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   overflow-x: hidden;
+  overflow-x: clip;
   min-width: 320px;
 }
 
@@ -125,10 +151,12 @@ h3,
 h4 {
   margin: 0 0 1rem;
   font-family: var(--font-display);
-  font-weight: 600;
-  line-height: 1.15;
-  letter-spacing: -0.02em;
-  color: var(--ink);
+  font-stretch: var(--stretch-display);
+  font-weight: 700;
+  line-height: 1.08;
+  letter-spacing: -0.025em;
+  color: inherit;
+  text-wrap: balance;
 }
 
 h1 {
@@ -211,7 +239,7 @@ img {
   text-align: center;
   text-decoration: none;
   border: 1px solid transparent;
-  border-radius: 6px;
+  border-radius: var(--radius);
   cursor: pointer;
   transition: background-color var(--transition-base), color var(--transition-base),
     border-color var(--transition-base), transform var(--transition-base);
@@ -363,3 +391,57 @@ label {
     scroll-behavior: auto !important;
   }
 }
+
+
+/* ---------- v2 additions ---------- */
+h1 { font-size: var(--h1); }
+h2 { font-size: var(--h2); }
+h3 { font-size: var(--h3); line-height: 1.2; letter-spacing: -0.015em; }
+p { text-wrap: pretty; }
+::selection { background: var(--brand); color: #fff; }
+
+:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+}
+
+.btn { font-weight: 600; letter-spacing: 0; }
+.btn--primary:active, .btn-primary:active { transform: translateY(1px); }
+.btn--secondary, .btn-secondary { border-color: var(--ink); }
+.btn--secondary:hover, .btn-secondary:hover { background: var(--ink); color: #fff; border-color: var(--ink); }
+.btn--whatsapp { background: var(--whatsapp); color: #fff; }
+.btn--whatsapp:hover { background: #0e7a40; color: #fff; }
+
+/* Annotation text: the condensed cut used for callouts and small labels (sentence case). */
+.annot {
+  font-stretch: var(--stretch-label);
+  font-weight: 500;
+  font-size: var(--text-xs);
+  letter-spacing: 0.01em;
+  color: var(--ink-muted);
+}
+
+/* The faint drafting grid used behind hero drawings. */
+.grid-paper {
+  background-image:
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 24px 24px;
+  background-position: -1px -1px;
+}
+
+/* v2: one-off page modules inherit the label and heading rules without per-file rewrites.
+   Next.js keeps the readable local name inside hashed CSS-module classes (file_local__hash). */
+[class*="_eyebrow__"], [class*="Eyebrow__"], [class*="_kicker__"], [class*="Kicker__"],
+[class*="_badge__"], [class*="Badge__"], [class*="_tag__"] {
+  text-transform: none !important;
+  letter-spacing: 0.01em !important;
+  font-stretch: var(--stretch-label);
+}
+h1 [class*="ccent__"], h1 [class*="ighlight__"] { color: inherit; }
+[class*="_ticker__"] [class*="Track__"] { animation-play-state: paused; }
+.pk-reveal { height: 100%; }
+.pk-reveal > :only-child { height: 100%; box-sizing: border-box; }
+
+/* v2: lists that are styled as grids or rows never show browser bullets next to their own icons. */
+:where(ul[class], ol[class]) { list-style: none; padding-left: 0; }

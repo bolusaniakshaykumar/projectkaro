@@ -145,3 +145,20 @@
     justify-content: center;
   }
 }
+
+/* v2: the closing call to action is the blue sheet; related reading is a ruled index. */
+.ctaCard {
+  text-align: left; border-radius: 0; color: #fff; background-color: var(--sheet); border: 0;
+  background-image: linear-gradient(rgba(255,255,255,.06) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.06) 1px, transparent 1px);
+  background-size: 24px 24px; outline: 1px solid var(--sheet); outline-offset: 6px;
+}
+.ctaTitle { color: #fff; text-align: left; }
+.ctaText { color: var(--ledger-muted); text-align: left; margin-left: 0; }
+.ctaButtons { justify-content: flex-start; }
+.btnPrimary { background: #fff; color: var(--sheet); border-radius: var(--radius); box-shadow: none; }
+.btnPrimary:hover { background: var(--brand-tint); color: var(--sheet); box-shadow: none; transform: none; }
+.btnSecondary { background: transparent; color: #fff; border: 1px solid rgba(255,255,255,.6); border-radius: var(--radius); }
+.btnSecondary:hover { color: #fff; border-color: #fff; background: rgba(255,255,255,.08); }
+.relatedList { gap: 0; border-top: 2px solid var(--ink); }
+.relatedLink { border: 0; border-bottom: 1px solid var(--line); border-radius: 0; padding: 1rem .25rem; background: none; }
+.relatedLink:hover { background: var(--brand-tint); color: var(--brand); }

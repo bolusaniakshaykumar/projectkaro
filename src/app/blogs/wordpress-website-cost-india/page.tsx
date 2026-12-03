@@ -299,8 +299,7 @@ export default function WordPressWebsiteCostIndiaPage() {
           <div className={extras.ctaCard}>
             <h2 className={extras.ctaTitle}>Know exactly what your WordPress site will cost</h2>
             <p className={extras.ctaText}>
-              Business websites from &#8377;15,000, quoted in detail within 24
-              hours: scope, timeline and no hidden charges.
+              Business websites from &#8377;15,000, quoted in detail: scope, timeline and no hidden charges.
             </p>
             <div className={extras.ctaButtons}>
               <Link href="/start-a-project" className={extras.btnPrimary}>

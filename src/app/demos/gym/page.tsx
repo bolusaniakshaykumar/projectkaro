@@ -1,5 +1,9 @@
 import DemoShell from "@/components/DemoShell/DemoShell";
 import GymDemo from "./demo";
+import { Anton, Barlow } from "next/font/google";
+
+const display = Anton({ subsets: ["latin"], weight: "400", variable: "--gy-display", display: "swap" });
+const body = Barlow({ subsets: ["latin"], weight: ["400", "500", "600", "700"], variable: "--gy-body", display: "swap" });
 import JsonLd from "@/components/JsonLd";
 import { webPageSchema, breadcrumbSchema, createPageMetadata } from "@/lib/seo";
 
@@ -30,7 +34,9 @@ export default function Page() {
     <DemoShell businessName="IronPulse Fitness Studio"
       industryPath="/websites-for-small-businesses"
       industryLabel="small businesses">
-      <GymDemo />
+      <div className={`${display.variable} ${body.variable}`}>
+        <GymDemo />
+      </div>
     </DemoShell>
     </>
   );

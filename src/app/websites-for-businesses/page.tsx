@@ -216,26 +216,6 @@ const ARROW_ICON = (
 );
 
 /* Custom line-art: storefront with a click badge */
-const STOREFRONT_ART = (
-  <svg viewBox="0 0 320 260" fill="none" aria-hidden="true" className="artSvg">
-    <line x1="20" y1="232" x2="300" y2="232" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" className="artInkStroke" opacity="0.4" />
-    <rect x="70" y="92" width="180" height="140" rx="6" fill="#ffffff" stroke="currentColor" strokeWidth="2.5" className="artInkStroke" />
-    <path d="M58,92 L72,58 L248,58 L262,92 Z" strokeWidth="2.5" strokeLinejoin="round" className="artAwning" />
-    <line x1="100" y1="58" x2="94" y2="92" stroke="currentColor" strokeWidth="2" className="artBrandStroke" opacity="0.55" />
-    <line x1="140" y1="58" x2="136" y2="92" stroke="currentColor" strokeWidth="2" className="artBrandStroke" opacity="0.55" />
-    <line x1="180" y1="58" x2="184" y2="92" stroke="currentColor" strokeWidth="2" className="artBrandStroke" opacity="0.55" />
-    <line x1="220" y1="58" x2="226" y2="92" stroke="currentColor" strokeWidth="2" className="artBrandStroke" opacity="0.55" />
-    <rect x="126" y="104" width="68" height="22" rx="11" className="artSign" />
-    <rect x="92" y="142" width="42" height="52" rx="4" stroke="currentColor" strokeWidth="2.5" className="artInkStroke" />
-    <line x1="113" y1="142" x2="113" y2="194" stroke="currentColor" strokeWidth="2" className="artInkStroke" opacity="0.5" />
-    <rect x="186" y="142" width="42" height="52" rx="4" stroke="currentColor" strokeWidth="2.5" className="artInkStroke" />
-    <line x1="207" y1="142" x2="207" y2="194" stroke="currentColor" strokeWidth="2" className="artInkStroke" opacity="0.5" />
-    <rect x="144" y="158" width="32" height="74" rx="4" stroke="currentColor" strokeWidth="2.5" className="artInkStroke" />
-    <circle cx="168" cy="196" r="2.5" fill="currentColor" className="artInkFill" />
-    <circle cx="258" cy="186" r="24" fill="#ffffff" stroke="currentColor" strokeWidth="2.5" className="artBrandStroke" />
-    <polyline points="249 186 256 193 268 179" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" className="artBrandStroke" />
-  </svg>
-);
 
 export default function WebsitesForBusinessesPage() {
   return (
@@ -261,19 +241,16 @@ export default function WebsitesForBusinessesPage() {
         <div className="container">
           <div className={styles.heroGrid}>
             <div className={styles.heroCopy}>
-              <p className={styles.eyebrow}>
-                <span className={styles.eyebrowDot} aria-hidden="true" />
-                For business owners
-              </p>
+              <p className={`annot ${styles.eyebrow}`}>For business owners</p>
               <h1 id="biz-heading" className={styles.heroTitle}>
-                A website that <em>brings in customers.</em>
+                A website that brings in customers.
               </h1>
               <p className={styles.heroSub}>
                 If your site is outdated, slow, or simply not bringing enquiries, ProjectKaro builds professional business websites in India that turn visitors into customers, with per-project pricing and a detailed quote within 24 hours.
               </p>
               <div className={styles.heroCtas}>
                 <a href="#quote" className={styles.ctaPrimary}>
-                  Get a Free Quote {ARROW_ICON}
+                  Get a free quote
                 </a>
                 <a href={WHATSAPP_LINK} target="_blank" rel="noopener noreferrer" className={styles.ctaGhost}>
                   Chat on WhatsApp
@@ -286,7 +263,6 @@ export default function WebsitesForBusinessesPage() {
               </div>
             </div>
             <div className={styles.heroArt}>
-              {STOREFRONT_ART}
               <div className={styles.heroPhoto}>
                 <Image
                   src="/images/business-counter.jpg"
@@ -481,7 +457,7 @@ export default function WebsitesForBusinessesPage() {
                 </span>
                 <span>
                   <strong>Chat on WhatsApp</strong>
-                  <small>Typically replies within a few hours</small>
+                  <small>A person replies, not a bot</small>
                 </span>
               </a>
               <ul className={styles.faqReassure} role="list">

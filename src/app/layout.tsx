@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Fraunces, Inter } from "next/font/google";
+import { Archivo } from "next/font/google";
 import Header from "@/components/Header/Header";
 import Footer from "@/components/Footer/Footer";
 import FloatingCTA from "@/components/FloatingCTA/FloatingCTA";
@@ -9,17 +9,11 @@ import { SEO_KEYWORDS, SITE_CONFIG } from "@/lib/constants";
 import { organizationSchema, websiteSchema } from "@/lib/seo";
 import "./globals.css";
 
-const sans = Inter({
+/* One variable family; display, body and annotation cuts come from its width axis. */
+const archivo = Archivo({
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-  variable: "--font-sans",
-  display: "swap",
-});
-
-const display = Fraunces({
-  subsets: ["latin"],
-  weight: ["600", "700"],
-  variable: "--font-display",
+  axes: ["wdth"],
+  variable: "--font-archivo",
   display: "swap",
 });
 
@@ -110,7 +104,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en-IN" className={`${sans.variable} ${display.variable}`}>
+    <html lang="en-IN" className={archivo.variable}>
       <head>
         <link rel="llms-txt" href="/llms.txt" />
         <meta name="mobile-web-app-capable" content="yes" />

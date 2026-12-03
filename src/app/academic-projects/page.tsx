@@ -158,62 +158,8 @@ const ARROW_ICON = (
 );
 
 /* Custom line-art: the submission package (document, slides, checklist) */
-const PACKAGE_ART = (
-  <svg viewBox="0 0 560 220" fill="none" aria-hidden="true" className="artSvg">
-    <g>
-      <rect x="36" y="34" width="150" height="152" rx="8" fill="#ffffff" stroke="currentColor" strokeWidth="2.5" className="artInkStroke" />
-      <path d="M150,34 L186,34 L186,70 Z" strokeWidth="2.5" strokeLinejoin="round" className="artFold" />
-      <rect x="58" y="96" width="90" height="10" rx="5" className="artBrandSoft" />
-      <rect x="58" y="118" width="106" height="10" rx="5" className="artBrandSoft" />
-      <rect x="58" y="140" width="70" height="10" rx="5" className="artBrandSoft" />
-    </g>
-    <g>
-      <rect x="216" y="60" width="150" height="126" rx="8" fill="#ffffff" stroke="currentColor" strokeWidth="2.5" className="artInkStroke" />
-      <path d="M216,68 Q216,60 224,60 L358,60 Q366,60 366,68 L366,94 L216,94 Z" className="artBrandWash" />
-      <rect x="236" y="112" width="60" height="10" rx="5" className="artBrandSoft" />
-      <rect x="236" y="132" width="110" height="10" rx="5" className="artBrandSoft" />
-      <rect x="236" y="152" width="84" height="10" rx="5" className="artBrandSoft" />
-    </g>
-    <g>
-      <rect x="396" y="44" width="128" height="142" rx="8" fill="#ffffff" stroke="currentColor" strokeWidth="2.5" className="artInkStroke" />
-      {[
-        { y: 78 }, { y: 108 }, { y: 138 },
-      ].map((row, i) => (
-        <g key={i}>
-          <circle cx={420} cy={row.y} r="9" stroke="currentColor" strokeWidth="2.5" className="artBrandStroke" />
-          <rect x="438" y={row.y - 5} width={i === 2 ? 52 : 68} height="10" rx="5" className="artBrandSoft" />
-        </g>
-      ))}
-    </g>
-    <line x1="192" y1="110" x2="210" y2="110" stroke="currentColor" strokeWidth="2.5" strokeDasharray="2 8" strokeLinecap="round" className="artBrandStroke" opacity="0.6" />
-    <line x1="372" y1="110" x2="390" y2="110" stroke="currentColor" strokeWidth="2.5" strokeDasharray="2 8" strokeLinecap="round" className="artBrandStroke" opacity="0.6" />
-  </svg>
-);
 
 /* Custom line-art: deadline-first calendar with a completion badge */
-const DEADLINE_ART = (
-  <svg viewBox="0 0 240 176" fill="none" aria-hidden="true" className="artSvg">
-    <rect x="56" y="34" width="128" height="118" rx="12" fill="#ffffff" stroke="currentColor" strokeWidth="2.5" className="artInkStroke" />
-    <path d="M56,46 Q56,34 68,34 L172,34 Q184,34 184,46 L184,62 L56,62 Z" className="artBrandWash" />
-    <rect x="84" y="20" width="12" height="26" rx="6" fill="#ffffff" stroke="currentColor" strokeWidth="2.5" className="artInkStroke" />
-    <rect x="144" y="20" width="12" height="26" rx="6" fill="#ffffff" stroke="currentColor" strokeWidth="2.5" className="artInkStroke" />
-    {[0, 1, 2, 3].map((col) =>
-      [0, 1, 2].map((row) => (
-        <rect
-          key={`${col}-${row}`}
-          x={76 + col * 22}
-          y={78 + row * 20}
-          width="12"
-          height="12"
-          rx="6"
-          className="artBrandSoft"
-        />
-      ))
-    )}
-    <circle cx="192" cy="142" r="24" fill="#ffffff" stroke="currentColor" strokeWidth="2.5" className="artInkStroke" />
-    <polyline points="182,142 189,149 202,134" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" className="artBrandStroke" />
-  </svg>
-);
 
 export default function AcademicProjectsPage() {
   return (
@@ -260,12 +206,9 @@ export default function AcademicProjectsPage() {
         <div className="container">
           <div className={styles.heroGrid}>
             <Reveal className={styles.heroText}>
-              <p className={styles.eyebrow}>
-                <span className={styles.eyebrowDot} aria-hidden="true" />
-                For students
-              </p>
+              <p className={styles.eyebrow}>For students</p>
               <h1 id="acad-heading" className={styles.heroTitle}>
-                Your major project, <em>built with you before your deadline.</em>
+                Your major project, built with you before your deadline.
               </h1>
               <p className={styles.heroSub}>
                 ProjectKaro provides B.Tech major project development and technical support
@@ -275,7 +218,7 @@ export default function AcademicProjectsPage() {
               </p>
               <div className={styles.heroCtas}>
                 <a href="#quote" className={styles.ctaPrimary}>
-                  Get a Free Quote {ARROW_ICON}
+                  Get a free quote
                 </a>
                 <a href={WHATSAPP_LINK} target="_blank" rel="noopener noreferrer" className={styles.ctaGhost}>
                   Chat on WhatsApp
@@ -289,9 +232,6 @@ export default function AcademicProjectsPage() {
               </ul>
             </Reveal>
             <Reveal className={styles.heroVisual} delay={120}>
-              <div className={styles.heroArt} aria-hidden="true">
-                {PACKAGE_ART}
-              </div>
               <div className={styles.heroPhoto}>
                 <Image
                   src="/images/students-collab.jpg"
@@ -334,13 +274,13 @@ export default function AcademicProjectsPage() {
         </div>
       </section>
 
-      {/* Three paths: where to go next. */}
+      {/* Four paths: where to go next. */}
       <section className={styles.paths} aria-labelledby="paths-h">
         <div className="container">
           <Reveal>
             <p className={styles.sectionEyebrow}>Find your path</p>
             <h2 id="paths-h" className={styles.sectionHeading}>
-              Three ways we help
+              Four ways we help
             </h2>
           </Reveal>
           <div className={styles.pathGrid}>
@@ -370,6 +310,16 @@ export default function AcademicProjectsPage() {
                 <h3 className={styles.pathTitle}>Minor Projects</h3>
                 <p className={styles.pathText}>
                   Mini and semester projects delivered in 2 to 5 days, with documentation.
+                </p>
+                <span className={styles.pathArrow} aria-hidden="true">{ARROW_ICON}</span>
+              </Link>
+            </Reveal>
+            <Reveal delay={0}>
+              <Link href="/mtech-projects-hyderabad" className={styles.pathCard}>
+                <p className={styles.pathKicker}>Postgraduate</p>
+                <h3 className={styles.pathTitle}>M.Tech Projects in Hyderabad</h3>
+                <p className={styles.pathText}>
+                  Phase 1 to final viva: a real research contribution, thesis and IEEE-format paper draft.
                 </p>
                 <span className={styles.pathArrow} aria-hidden="true">{ARROW_ICON}</span>
               </Link>
@@ -440,9 +390,6 @@ export default function AcademicProjectsPage() {
               <Reveal delay={120}>
                 <div className={styles.stepsCard}>
                   <div className={styles.stepsCardHead}>
-                    <div className={styles.stepsArt} aria-hidden="true">
-                      {DEADLINE_ART}
-                    </div>
                     <h3 className={styles.stepsCardTitle}>Your deadline drives everything</h3>
                   </div>
                   <p className={styles.stepsCardText}>
@@ -525,6 +472,11 @@ export default function AcademicProjectsPage() {
                 <li>{CHECK_ICON} Documentation and viva prep included</li>
                 <li>{CHECK_ICON} Per-project pricing, no hidden costs</li>
               </ul>
+              <ol className={styles.quoteNext}>
+                <li><strong>Within the day</strong> we read your topic and deadline.</li>
+                <li><strong>Next</strong> you get a written quote and a delivery plan.</li>
+                <li><strong>You decide.</strong> Nothing starts until you say yes.</li>
+              </ol>
             </Reveal>
             <Reveal delay={120} className={styles.formWrap}>
               <StartProjectForm initialProjectType="Student Major Project" />

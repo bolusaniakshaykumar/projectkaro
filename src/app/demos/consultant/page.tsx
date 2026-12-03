@@ -7,6 +7,10 @@ import {
 } from "@/components/DemoShell/demo-constants";
 import ConsultantContactForm from "./ContactForm";
 import styles from "./page.module.css";
+import { Instrument_Serif, Inter_Tight } from "next/font/google";
+
+const display = Instrument_Serif({ subsets: ["latin"], weight: "400", style: ["normal", "italic"], variable: "--cs-display", display: "swap" });
+const body = Inter_Tight({ subsets: ["latin"], weight: ["400", "500", "600"], variable: "--cs-body", display: "swap" });
 import JsonLd from "@/components/JsonLd";
 import { webPageSchema, breadcrumbSchema } from "@/lib/seo";
 
@@ -81,7 +85,7 @@ export default function ConsultantDemoPage() {
     <DemoShell businessName="A. Rao, Business Consultant (Sample)"
       industryPath="/websites-for-consultants"
       industryLabel="consultants">
-      <div className={styles.page}>
+      <div className={`${styles.page} ${display.variable} ${body.variable}`}>
         <header className={styles.header}>
           <div className={styles.headerInner}>
             <a href="#top" className={styles.brand}>
@@ -114,6 +118,7 @@ export default function ConsultantDemoPage() {
         </header>
 
         <section className={styles.hero} id="top">
+          <div className={styles.heroWrap}>
           <div className={styles.heroInner}>
             <p className={styles.eyebrow}>Consulting for Small & Mid Size Businesses</p>
             <h1>I help SMEs grow revenue, cleanly and predictably.</h1>
@@ -143,6 +148,24 @@ export default function ConsultantDemoPage() {
                 <dd>All figures on this page are illustrative</dd>
               </div>
             </dl>
+          </div>
+          <figure className={styles.caseCard}>
+            <p className={styles.caseLabel}>A typical 90-day sprint (Sample)</p>
+            <p className={styles.caseTitle}>Distribution business, Hyderabad</p>
+            <div className={styles.bars} role="img" aria-label="Monthly revenue rising from 100 to 138 over six months (illustrative)">
+              {[100, 98, 104, 115, 127, 138].map((v, i) => (
+                <span key={i} style={{ height: `${((v - 70) / 70) * 100}%` }} className={i >= 3 ? styles.barAfter : styles.bar}>
+                  <em>{v}</em>
+                </span>
+              ))}
+            </div>
+            <div className={styles.barAxis}><span>Before</span><span>During the sprint</span></div>
+            <dl className={styles.caseFacts}>
+              <div><dt>+38%</dt><dd>monthly revenue, month 6 vs month 1</dd></div>
+              <div><dt>11 days</dt><dd>shorter average collection time</dd></div>
+            </dl>
+            <figcaption>Illustrative figures for this sample site.</figcaption>
+          </figure>
           </div>
         </section>
 

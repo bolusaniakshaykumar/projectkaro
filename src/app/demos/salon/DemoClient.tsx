@@ -175,6 +175,14 @@ export default function DemoClient() {
             <a href="#book" className={styles.ctaBtnLarge}>Book Appointment</a>
             <a href="#services" className={styles.ghostBtn}>Explore Services</a>
           </div>
+          <div className={styles.slots} aria-label="Open slots today (sample)">
+            <p className={styles.slotsHead}>Open today <span>(Sample)</span></p>
+            <ul>
+              {["11:00 AM", "12:30 PM", "4:00 PM", "6:30 PM"].map((t) => (
+                <li key={t}><a href="#book">{t}</a></li>
+              ))}
+            </ul>
+          </div>
           <div className={styles.heroBadges}>
             <span>Certified stylists</span>
             <span>Premium products</span>

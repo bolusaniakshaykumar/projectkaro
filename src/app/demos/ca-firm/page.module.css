@@ -1,708 +1,129 @@
-/* Demo 1: Verma & Associates, Chartered Accountants
-   Palette: deep blue #1e40af + trustworthy slate. */
-
-.root {
-  --blue-800: #1e40af;
-  --blue-700: #2450c8;
-  --blue-100: #dbeafe;
-  --blue-50: #eff6ff;
-  --slate-900: #0f172a;
-  --slate-700: #334155;
-  --slate-500: #64748b;
-  --slate-200: #e2e8f0;
-  --slate-100: #f1f5f9;
-  --slate-50: #f8fafc;
-  background: #ffffff;
-  color: var(--slate-900);
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
-    "Helvetica Neue", Arial, sans-serif;
-  line-height: 1.6;
-}
-
-.container {
-  width: 100%;
-  max-width: 1120px;
-  margin: 0 auto;
-  padding: 0 1.25rem;
-}
-
-/* ---------- In-demo sticky header ---------- */
-.header {
-  position: sticky;
-  top: 2.12rem; /* clears the DemoShell badge bar */
-  z-index: 90;
-  background: rgba(255, 255, 255, 0.97);
-  border-bottom: 1px solid var(--slate-200);
-}
-
-.headerInner {
-  max-width: 1120px;
-  margin: 0 auto;
-  padding: 0.7rem 1.25rem;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-}
-
-.brand {
-  display: flex;
-  align-items: center;
-  gap: 0.6rem;
-  text-decoration: none;
-  color: inherit;
-}
-
-.brandMark {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 2.4rem;
-  height: 2.4rem;
-  border-radius: 0.6rem;
-  background: var(--blue-800);
-  color: #ffffff;
-  flex-shrink: 0;
-}
-
-.brandName {
-  font-weight: 800;
-  font-size: 1.05rem;
-  letter-spacing: -0.01em;
-  white-space: nowrap;
-}
-
-.nav {
-  display: none;
-  gap: 1.5rem;
-}
-
-.nav a {
-  text-decoration: none;
-  color: var(--slate-700);
-  font-weight: 600;
-  font-size: 0.92rem;
-}
-
-.nav a:hover {
-  color: var(--blue-800);
-}
-
-.headerCtas {
-  display: flex;
-  gap: 0.6rem;
-  margin-left: auto;
-}
-
-.btnCall,
-.btnWhats {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-  padding: 0.55rem 0.9rem;
-  border-radius: 0.6rem;
-  font-weight: 700;
-  font-size: 0.85rem;
-  text-decoration: none;
-  transition: transform 0.15s ease, background 0.15s ease;
-}
-
-.btnCall {
-  border: 2px solid var(--blue-800);
-  color: var(--blue-800);
-  background: #ffffff;
-}
-
-.btnCall:hover {
-  background: var(--blue-50);
-}
-
-.btnWhats {
-  background: var(--blue-800);
-  color: #ffffff;
-}
-
-.btnWhats:hover {
-  background: var(--blue-700);
-  transform: translateY(-1px);
-}
-
-/* ---------- Hero ---------- */
-.hero {
-  background: linear-gradient(180deg, var(--blue-50) 0%, #ffffff 100%);
-  padding: 3.5rem 0;
-}
-
-.heroGrid {
-  display: grid;
-  gap: 2.5rem;
-  align-items: center;
-}
-
-.eyebrow {
-  display: inline-block;
-  font-size: 0.78rem;
-  font-weight: 800;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--blue-800);
-  margin: 0 0 0.8rem;
-}
-
-.heroTitle {
-  font-size: 2.15rem;
-  line-height: 1.15;
-  letter-spacing: -0.02em;
-  margin: 0 0 1rem;
-  color: var(--slate-900);
-}
-
-.heroSub {
-  font-size: 1.08rem;
-  color: var(--slate-700);
-  margin: 0 0 1.6rem;
-  max-width: 34rem;
-}
-
-.heroCtas {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.8rem;
-  margin-bottom: 1.8rem;
-}
-
-.btnPrimary {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.55rem;
-  background: var(--blue-800);
-  color: #ffffff;
-  font-weight: 700;
-  font-size: 1rem;
-  padding: 0.85rem 1.6rem;
-  border: none;
-  border-radius: 0.7rem;
-  text-decoration: none;
-  cursor: pointer;
-  transition: transform 0.15s ease, background 0.15s ease;
-}
-
-.btnPrimary:hover {
-  background: var(--blue-700);
-  transform: translateY(-1px);
-}
-
-/* Visible keyboard focus on every interactive element (inputs keep their
-   designed ring via :focus above). */
-.root a:focus-visible,
-.root button:focus-visible {
-  outline: 3px solid var(--blue-800);
-  outline-offset: 2px;
-}
-
-.btnPrimary:active,
-.btnGhost:active,
-.btnCall:active,
-.btnWhats:active {
-  transform: translateY(1px);
-}
-
-/* On small screens the header keeps brand + one primary contact button so
-   nothing overflows at 390px; the call option remains in the contact section. */
-@media (max-width: 639px) {
-  .headerCtas .btnCall {
-    display: none;
-  }
-}
-
-.btnGhost {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  border: 2px solid var(--slate-200);
-  color: var(--slate-900);
-  font-weight: 700;
-  font-size: 1rem;
-  padding: 0.85rem 1.6rem;
-  border-radius: 0.7rem;
-  text-decoration: none;
-  background: #ffffff;
-}
-
-.btnGhost:hover {
-  border-color: var(--blue-800);
-  color: var(--blue-800);
-}
-
-.trustRow {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 0.55rem;
-}
-
-.trustRow li {
-  display: flex;
-  align-items: center;
-  gap: 0.55rem;
-  color: var(--slate-700);
-  font-size: 0.95rem;
-  font-weight: 600;
-}
-
-.trustRow svg {
-  color: var(--blue-800);
-  flex-shrink: 0;
-}
-
-.heroVisual {
-  display: flex;
-  justify-content: center;
-}
-
-.heroCard {
-  width: 100%;
-  max-width: 22rem;
-  background: #ffffff;
-  border: 1px solid var(--slate-200);
-  border-radius: 1rem;
-  box-shadow: 0 20px 45px -20px rgba(30, 64, 175, 0.35);
-  padding: 1.5rem;
-}
-
-.heroCardTitle {
-  font-weight: 800;
-  font-size: 0.95rem;
-  margin: 0 0 1rem;
-  color: var(--slate-900);
-}
-
-.heroCardRow {
-  display: flex;
-  gap: 0.8rem;
-  align-items: flex-start;
-  padding: 0.7rem 0;
-  border-top: 1px solid var(--slate-100);
-}
-
-.heroCardRow p {
-  margin: 0;
-  font-weight: 700;
-  font-size: 0.92rem;
-}
-
-.heroCardRow small {
-  color: var(--slate-500);
-  font-size: 0.8rem;
-}
-
-.heroCardCheck {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 1.9rem;
-  height: 1.9rem;
-  border-radius: 9999px;
-  background: var(--blue-100);
-  color: var(--blue-800);
-  flex-shrink: 0;
-}
-
-/* ---------- Sections ---------- */
-.section {
-  padding: 3.5rem 0;
-}
-
-.sectionAlt {
-  background: var(--slate-50);
-}
-
-.sectionHead {
-  max-width: 44rem;
-  margin: 0 0 2.2rem;
-}
-
-.sectionTitle {
-  font-size: 1.7rem;
-  letter-spacing: -0.015em;
-  line-height: 1.25;
-  margin: 0 0 0.6rem;
-}
-
-.sectionSub {
-  color: var(--slate-500);
-  font-size: 1.02rem;
-  margin: 0;
-}
-
-.sampleTag {
-  display: inline-block;
-  vertical-align: middle;
-  font-size: 0.7rem;
-  font-weight: 800;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  background: var(--blue-100);
-  color: var(--blue-800);
-  border-radius: 9999px;
-  padding: 0.25rem 0.7rem;
-  margin-left: 0.4rem;
-}
-
-/* ---------- Cards ---------- */
-.card {
-  background: #ffffff;
-  border: 1px solid var(--slate-200);
-  border-radius: 1rem;
-  padding: 1.6rem;
-  transition: transform 0.15s ease, box-shadow 0.15s ease;
-}
-
-.card:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 16px 34px -18px rgba(30, 64, 175, 0.35);
-}
-
-.card h3 {
-  margin: 0 0 0.5rem;
-  font-size: 1.12rem;
-  letter-spacing: -0.01em;
-}
-
-.card p {
-  margin: 0;
-  color: var(--slate-500);
-  font-size: 0.95rem;
-}
-
-.iconWrap {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 3.2rem;
-  height: 3.2rem;
-  border-radius: 0.8rem;
-  background: var(--blue-50);
-  color: var(--blue-800);
-  margin-bottom: 1rem;
-}
-
-.servicesGrid {
-  display: grid;
-  gap: 1.1rem;
-  grid-template-columns: 1fr;
-}
-
-.teamGrid {
-  display: grid;
-  gap: 1.1rem;
-  grid-template-columns: 1fr;
-}
-
-.avatar {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 3.6rem;
-  height: 3.6rem;
-  border-radius: 9999px;
-  background: var(--blue-800);
-  color: #ffffff;
-  font-weight: 800;
-  font-size: 1.15rem;
-  margin-bottom: 1rem;
-}
-
-/* ---------- Process ---------- */
-.stepsGrid {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  gap: 1.1rem;
-  grid-template-columns: 1fr;
-}
-
-.step {
-  background: #ffffff;
-  border: 1px solid var(--slate-200);
-  border-radius: 1rem;
-  padding: 1.6rem;
-  position: relative;
-}
-
-.stepNum {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 2.4rem;
-  height: 2.4rem;
-  border-radius: 9999px;
-  background: var(--blue-800);
-  color: #ffffff;
-  font-weight: 800;
-  margin-bottom: 1rem;
-}
-
-.step h3 {
-  margin: 0 0 0.4rem;
-  font-size: 1.08rem;
-}
-
-.step p {
-  margin: 0;
-  color: var(--slate-500);
-  font-size: 0.95rem;
-}
-
-/* ---------- Testimonials ---------- */
-.testiGrid {
-  display: grid;
-  gap: 1.1rem;
-  grid-template-columns: 1fr;
-}
-
-.testiGrid blockquote {
-  margin: 0 0 1.1rem;
-  font-size: 1.02rem;
-  color: var(--slate-700);
-  font-style: italic;
-}
-
-.testiGrid figcaption strong {
-  display: block;
-  font-size: 0.95rem;
-}
-
-.testiGrid figcaption span {
-  color: var(--slate-500);
-  font-size: 0.85rem;
-}
-
-/* ---------- Contact ---------- */
-.contactGrid {
-  display: grid;
-  gap: 1.5rem;
-  grid-template-columns: 1fr;
-}
-
-.form {
-  background: #ffffff;
-  border: 1px solid var(--slate-200);
-  border-radius: 1rem;
-  padding: 1.6rem;
-  display: grid;
-  gap: 1rem;
-}
-
-.field {
-  display: grid;
-  gap: 0.4rem;
-}
-
-.field label {
-  font-weight: 700;
-  font-size: 0.9rem;
-}
-
-.field input,
-.field select,
-.field textarea {
-  width: 100%;
-  border: 1.5px solid var(--slate-200);
-  border-radius: 0.6rem;
-  padding: 0.75rem 0.9rem;
-  font-size: 0.98rem;
-  font-family: inherit;
-  color: var(--slate-900);
-  background: #ffffff;
-}
-
-.field input:focus,
-.field select:focus,
-.field textarea:focus {
-  outline: none;
-  border-color: var(--blue-800);
-  box-shadow: 0 0 0 3px var(--blue-100);
-}
-
-.formNote {
-  margin: 0;
-  font-size: 0.82rem;
-  color: var(--slate-500);
-}
-
-.officeCard {
-  background: var(--slate-900);
-  color: #e2e8f0;
-  border-radius: 1rem;
-  padding: 1.8rem;
-}
-
-.officeCard h3 {
-  margin: 0 0 0.8rem;
-  font-size: 1.2rem;
-  color: #ffffff;
-}
-
-.officeCard p {
-  margin: 0 0 0.9rem;
-  font-size: 0.96rem;
-}
-
-.officeCard strong {
-  color: #ffffff;
-}
-
-.officeCtas {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.7rem;
-  margin-top: 1.2rem;
-}
-
-.officeCard .btnCall {
-  border-color: #ffffff;
-  color: #ffffff;
-  background: transparent;
-}
-
-.officeCard .btnCall:hover {
-  background: rgba(255, 255, 255, 0.12);
-}
-
-/* ---------- Footer ---------- */
-.footer {
-  background: var(--slate-900);
-  color: #94a3b8;
-  padding: 2.5rem 0 1.5rem;
-}
-
-.footerGrid {
-  display: grid;
-  gap: 1.5rem;
-  margin-bottom: 1.8rem;
-}
-
-.footerBrand {
-  color: #ffffff;
-  font-weight: 800;
-  font-size: 1.1rem;
-  margin: 0 0 0.5rem;
-}
-
-.footerText {
-  margin: 0;
-  font-size: 0.92rem;
-  max-width: 26rem;
-}
-
-.footer nav {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 1.2rem;
-}
-
-.footer nav a {
-  color: #cbd5e1;
-  text-decoration: none;
-  font-size: 0.92rem;
-  font-weight: 600;
-}
-
-.footer nav a:hover {
-  color: #ffffff;
-}
-
-.footerFine {
-  border-top: 1px solid #1e293b;
-  padding-top: 1.2rem;
-  margin: 0;
-  font-size: 0.8rem;
-}
-
-/* ---------- Responsive ---------- */
-@media (min-width: 640px) {
-  .servicesGrid,
-  .stepsGrid {
-    grid-template-columns: repeat(2, 1fr);
-  }
-  .servicesGrid > article:last-child {
-    grid-column: span 2;
-  }
-  .trustRow {
-    flex-direction: row;
-    flex-wrap: wrap;
-    gap: 1.4rem;
-  }
-}
-
-@media (min-width: 900px) {
-  .nav {
-    display: flex;
-  }
-  .headerCtas {
-    margin-left: 0;
-  }
-  .hero {
-    padding: 5rem 0;
-  }
-  .heroGrid {
-    grid-template-columns: 1.1fr 0.9fr;
-  }
-  .heroTitle {
-    font-size: 2.9rem;
-  }
-  .section {
-    padding: 4.5rem 0;
-  }
-  .servicesGrid {
-    grid-template-columns: repeat(3, 1fr);
-  }
-  .servicesGrid > article:last-child {
-    grid-column: span 2;
-  }
-  .teamGrid,
-  .testiGrid {
-    grid-template-columns: repeat(3, 1fr);
-  }
-  .stepsGrid {
-    grid-template-columns: repeat(4, 1fr);
-  }
-  .contactGrid {
-    grid-template-columns: 1.2fr 0.8fr;
-    align-items: start;
-  }
-  .footerGrid {
-    grid-template-columns: 1fr auto;
-    align-items: start;
-  }
-}
-
-/* ---------- Contact: deep navy conversion band ---------- */
-.contactBand {
-  background:
-    radial-gradient(32rem 16rem at 85% 0%, rgba(30, 64, 175, 0.35) 0%, transparent 60%),
-    var(--slate-900);
-  color: #f1f5f9;
-}
-
-.contactBand .eyebrow {
-  color: var(--blue-100);
-}
-
-.contactBand .sectionTitle {
-  color: #ffffff;
-}
-
-.contactBand .sectionSub {
-  color: #cbd5e1;
-}
-
-.btnPrimary:disabled {
-  opacity: 0.75;
-  cursor: wait;
-}
+/* Verma & Associates (sample). Identity: the ledger and the compliance calendar.
+   IBM Plex Serif and Sans, ledger-ruled paper, ink and an oxblood binding colour. Numbers are tabular. */
+.root { --ink: #1b1e24; --ink-soft: #545b66; --paper: #fdfdfb; --ledger: #f3f6f2; --rule: #d9e4dc; --ox: #7b1e2b; --ox-deep: #5f1621; --line: #e2e4df; --wa: #128c4a;
+  background: var(--paper); color: var(--ink); font-family: var(--ca-body), system-ui, sans-serif; font-size: 1.0625rem; line-height: 1.6; font-variant-numeric: tabular-nums; }
+.root h1, .root h2, .root h3 { font-family: var(--ca-display), Georgia, serif; font-weight: 500; margin: 0; letter-spacing: -.01em; }
+.container { width: 100%; max-width: 1180px; margin: 0 auto; padding: 0 1.25rem; }
+@media (min-width: 768px) { .container { padding: 0 2.5rem; } }
+
+.header { position: sticky; top: var(--site-header-h, 0px); z-index: 20; background: var(--paper); border-bottom: 3px double var(--ink); }
+.headerInner { display: flex; align-items: center; gap: 1.5rem; max-width: 1180px; margin: 0 auto; padding: .8rem 1.25rem; }
+@media (min-width: 768px) { .headerInner { padding: .85rem 2.5rem; } }
+.brand { display: inline-flex; align-items: center; gap: .6rem; color: var(--ink); text-decoration: none; }
+.brandMark { display: inline-grid; place-items: center; width: 36px; height: 36px; background: var(--ox); color: #fff; }
+.brandMark svg { width: 18px; height: 18px; }
+.brandName { font-family: var(--ca-display), serif; font-weight: 600; font-size: 1.25rem; }
+.nav { display: none; gap: 1.6rem; margin-left: auto; }
+.nav a { color: var(--ink-soft); text-decoration: none; font-weight: 500; }
+.nav a:hover { color: var(--ox); }
+@media (min-width: 960px) { .nav { display: flex; } }
+.headerCtas { display: flex; gap: .5rem; margin-left: auto; }
+@media (min-width: 960px) { .headerCtas { margin-left: 1rem; } }
+.btnCall, .btnWhats, .btnPrimary, .btnGhost { display: inline-flex; align-items: center; justify-content: center; gap: .45rem; min-height: 44px; padding: 0 1.1rem; font-weight: 600; text-decoration: none; border: 0; font-family: inherit; font-size: 1rem; cursor: pointer; border-radius: 4px; }
+.btnCall { color: var(--ink); border: 1px solid var(--ink); }
+.btnWhats { color: #fff; background: var(--wa); }
+.btnCall svg, .btnWhats svg, .btnPrimary svg { width: 17px; height: 17px; }
+
+/* Hero */
+.hero { padding: 4rem 0 5rem; background: var(--ledger); background-image: repeating-linear-gradient(transparent 0 31px, var(--rule) 31px 32px); border-bottom: 1px solid var(--rule); }
+.heroGrid { display: grid; gap: 3rem; align-items: center; }
+@media (min-width: 1000px) { .heroGrid { grid-template-columns: 1.1fr .9fr; gap: 4rem; } }
+.eyebrow { margin: 0 0 1rem; font-weight: 600; font-size: .95rem; color: var(--ox); }
+.sectionHead .eyebrow { display: none; }
+.heroTitle { font-size: clamp(2.6rem, 1.6rem + 4vw, 4.6rem); line-height: 1.02; max-width: 15ch; margin-bottom: 1.25rem; }
+.heroSub { margin: 0 0 2rem; max-width: 50ch; font-size: 1.15rem; color: var(--ink-soft); }
+.heroCtas { display: flex; flex-wrap: wrap; gap: .75rem; }
+.btnPrimary { min-height: 52px; padding: 0 1.5rem; background: var(--ox); color: #fff; }
+.btnPrimary:hover { background: var(--ox-deep); }
+.btnPrimary:disabled { opacity: .7; }
+.btnGhost { min-height: 52px; padding: 0 1.5rem; color: var(--ink); border: 1px solid var(--ink); background: var(--paper); }
+.btnGhost:hover { background: var(--ink); color: #fff; }
+.trustRow { display: grid; gap: .45rem; margin: 1.75rem 0 0; padding: 0; list-style: none; color: var(--ink-soft); }
+.trustRow li { display: flex; align-items: center; gap: .5rem; }
+.trustRow svg { width: 18px; height: 18px; color: var(--ox); }
+
+.heroCard { background: #fff; border: 1px solid var(--ink); box-shadow: 10px 10px 0 var(--rule); }
+.heroCardTitle { margin: 0; padding: 1rem 1.25rem; font-family: var(--ca-display), serif; font-weight: 600; font-size: 1.2rem; border-bottom: 3px double var(--ink); }
+.heroCardTitle span { font-family: var(--ca-body), sans-serif; font-weight: 400; font-size: .8rem; color: var(--ink-soft); }
+.dueTable { width: 100%; border-collapse: collapse; }
+.dueTable th, .dueTable td { padding: .85rem 1.25rem; border-bottom: 1px solid var(--rule); text-align: left; vertical-align: middle; }
+.dueTable th { width: 4.5rem; display: grid; line-height: 1; border-right: 1px solid var(--ox); }
+.dueTable th strong { font-family: var(--ca-display), serif; font-size: 1.7rem; color: var(--ox); }
+.dueTable th span { font-size: .75rem; font-weight: 500; color: var(--ink-soft); }
+.dueTable td { font-weight: 500; }
+.heroCardCheck { width: 2.5rem; color: var(--wa); }
+.heroCardCheck svg { width: 18px; height: 18px; }
+.heroCardRow { margin: 0; padding: .9rem 1.25rem; font-size: .9rem; color: var(--ink-soft); }
+
+/* Sections */
+.section { padding: 4.5rem 0; }
+@media (min-width: 768px) { .section { padding: 6rem 0; } }
+.sectionAlt { background: var(--ledger); }
+.sectionHead { display: grid; gap: .75rem; margin-bottom: 2.5rem; }
+@media (min-width: 900px) { .sectionHead { grid-template-columns: 1fr 1fr; align-items: end; gap: 3rem; } }
+.sectionTitle { font-size: clamp(2rem, 1.4rem + 2vw, 3.1rem); line-height: 1.05; max-width: 18ch; }
+.sectionSub { margin: 0; color: var(--ink-soft); max-width: 50ch; }
+.sampleTag { display: inline-block; vertical-align: middle; margin-left: .5rem; padding: .1rem .45rem; font-family: var(--ca-body), sans-serif; font-size: .75rem; font-weight: 500; color: var(--ink-soft); border: 1px solid var(--line); }
+
+/* Services: a ledger with ruled rows */
+.servicesGrid { display: grid; border-top: 2px solid var(--ink); }
+@media (min-width: 760px) { .servicesGrid { grid-template-columns: 1fr 1fr; } .servicesGrid .card:nth-child(2n) { border-left: 1px solid var(--rule); padding-left: 2rem; } }
+.servicesGrid .card { display: grid; grid-template-columns: 40px 1fr; column-gap: 1rem; padding: 1.5rem 2rem 1.5rem 0; border-bottom: 1px solid var(--rule); }
+.servicesGrid .card > :not(.iconWrap) { grid-column: 2; }
+.iconWrap { grid-row: 1 / span 2; display: inline-grid; place-items: center; width: 40px; height: 40px; border: 1px solid var(--ox); color: var(--ox); }
+.iconWrap svg { width: 20px; height: 20px; }
+.card h3 { font-size: 1.3rem; margin-bottom: .3rem; }
+.card p { margin: 0; color: var(--ink-soft); }
+
+/* Team */
+.teamGrid { display: grid; gap: 1.5rem; }
+@media (min-width: 760px) { .teamGrid { grid-template-columns: repeat(3, 1fr); } }
+.teamGrid .card { padding: 1.5rem; background: #fff; border: 1px solid var(--line); }
+.avatar { display: inline-grid; place-items: center; width: 64px; height: 64px; margin-bottom: 1rem; border-radius: 50%; background: var(--ink); color: #fff; font-family: var(--ca-display), serif; font-size: 1.4rem; }
+
+/* Process: a real sequence */
+.stepsGrid { position: relative; display: grid; gap: 2rem; margin: 0; padding: 0; list-style: none; }
+@media (min-width: 900px) { .stepsGrid { grid-template-columns: repeat(4, 1fr); } .step:not(:last-child)::after { content: ""; position: absolute; top: 22px; left: 56px; right: calc(-2rem + 12px); height: 1px; background: var(--ox); } }
+.step { position: relative; }
+.stepNum { position: relative; z-index: 1; display: inline-grid; place-items: center; width: 44px; height: 44px; margin-bottom: 1rem; border-radius: 50%; background: var(--paper); border: 1.5px solid var(--ox); color: var(--ox); font-family: var(--ca-display), serif; font-weight: 600; }
+.step h3 { font-size: 1.25rem; margin-bottom: .3rem; }
+.step p { margin: 0; color: var(--ink-soft); }
+
+/* Testimonials */
+.testiGrid { display: grid; gap: 1.5rem; }
+@media (min-width: 900px) { .testiGrid { grid-template-columns: repeat(3, 1fr); } }
+.testiGrid .card { margin: 0; padding: 1.5rem 0 0; border-top: 2px solid var(--ink); }
+.testiGrid blockquote { margin: 0 0 1rem; font-family: var(--ca-display), serif; font-size: 1.2rem; line-height: 1.5; }
+.testiGrid figcaption { display: grid; }
+.testiGrid figcaption span { font-size: .9rem; color: var(--ink-soft); }
+
+/* Contact */
+.contactBand { background: var(--ink); color: #fff; }
+.contactBand .sectionTitle { color: #fff; }
+.contactBand .sectionSub { color: rgba(255,255,255,.75); }
+.contactGrid { display: grid; gap: 1.5rem; }
+@media (min-width: 960px) { .contactGrid { grid-template-columns: 1.3fr 1fr; gap: 2rem; } }
+.form { display: grid; gap: 1rem; padding: 1.75rem; background: var(--paper); color: var(--ink); }
+.field { display: grid; gap: .35rem; }
+.field label { font-weight: 600; font-size: .92rem; }
+.field input, .field select, .field textarea { min-height: 48px; padding: .7rem .85rem; border: 1px solid var(--line); border-radius: 4px; background: #fff; font: inherit; color: var(--ink); }
+.field textarea { min-height: 110px; resize: vertical; }
+.field input:focus, .field select:focus, .field textarea:focus { outline: 2px solid var(--ox); outline-offset: 1px; }
+.form .btnPrimary { background: var(--wa); }
+.formNote { margin: 0; font-size: .85rem; color: var(--ink-soft); }
+.officeCard { padding: 1.75rem; border: 1px solid rgba(255,255,255,.25); }
+.officeCard h3 { font-size: 1.6rem; margin-bottom: 1rem; color: #fff; }
+.officeCard p { margin: 0 0 .8rem; color: rgba(255,255,255,.8); }
+.officeCard strong { color: #fff; }
+.officeCtas { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1rem; }
+.officeCard .btnCall { color: #fff; border-color: rgba(255,255,255,.6); }
+
+.footer { padding: 3.5rem 0 2rem; background: var(--paper); border-top: 3px double var(--ink); }
+.footerGrid { display: grid; gap: 1.5rem; }
+@media (min-width: 760px) { .footerGrid { grid-template-columns: 1fr auto; } }
+.footerBrand { margin: 0 0 .5rem; font-family: var(--ca-display), serif; font-weight: 600; font-size: 1.4rem; }
+.footerText { margin: 0; color: var(--ink-soft); max-width: 50ch; }
+.footerGrid nav { display: flex; flex-wrap: wrap; gap: 1.25rem; }
+.footerGrid nav a { color: var(--ink); text-decoration: none; font-weight: 500; }
+.footerFine { margin: 2.5rem 0 0; padding-top: 1.25rem; border-top: 1px solid var(--line); font-size: .85rem; color: var(--ink-soft); }
+.root :focus-visible { outline: 2px solid var(--ox); outline-offset: 2px; }

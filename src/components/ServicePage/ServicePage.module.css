@@ -1639,3 +1639,151 @@
     transform: none;
   }
 }
+
+/* ======================================================================
+   v2 overrides — "drawing sheet" system. Later in the cascade, same
+   specificity, so these win without rewriting the original rules.
+   ====================================================================== */
+
+/* Labels above every heading are gone; headings carry themselves. */
+.eyebrow, .sectionKicker { display: none; }
+.titleAccent { color: inherit; }
+.title { font-stretch: 112%; letter-spacing: -0.03em; }
+
+/* Small labels: condensed sentence case, never tracked capitals. */
+.mbKicker, .priceKicker, .sampleBadge, .baPanelLabel, .quoteTitle {
+  text-transform: none;
+  letter-spacing: 0.01em;
+  font-stretch: var(--stretch-label);
+}
+
+/* Floating "notification" chips beside the mockup read as decoration. */
+.floatCard { display: none; }
+
+/* Mockups become framed drawings: square, ink border, offset blue plate. */
+.mockup {
+  border-radius: 0;
+  border: 1px solid var(--ink);
+  box-shadow: 8px 8px 0 var(--brand-tint);
+}
+.urlPill { border-radius: var(--radius); }
+
+/* Cards: square corners, no soft shadows, no lift on hover. */
+.bentoCard, .painCard, .priceCard, .relatedCard, .featCard, .stepCard, .quoteCard,
+.painRow, .processStep, .priceBandCard, .faqItem, .legacyOutcomeCard, .legacyProcessCard,
+.dashWidget, .mbHeroBlock, .treeNode, .baWrap, .tStep {
+  border-radius: 0;
+  box-shadow: none;
+}
+.bentoCard:hover, .painCard:hover, .relatedCard:hover, .featCard:hover, .stepCard:hover, .painRow:hover {
+  box-shadow: none;
+  transform: none;
+  border-color: var(--ink);
+}
+.relatedCard:active { box-shadow: none; }
+
+/* Buttons: one shape across the site. */
+.ctaPrimary, .ctaPrimaryLight, .ctaSecondary, .ctaSecondaryLight, .stickyBtn, .mbCta {
+  border-radius: var(--radius);
+  box-shadow: none;
+}
+.ctaPrimary:hover, .ctaPrimaryLight:hover, .ctaPrimary:active, .ctaPrimaryLight:active { box-shadow: none; transform: none; }
+.ctaSecondary { border-color: var(--ink); }
+.stickyBar { border-radius: 0; box-shadow: none; border-top: 1px solid var(--line); }
+.backTop { box-shadow: none; border: 1px solid var(--line); }
+.ticker { display: none; }
+
+/* v2: cards fill their grid cell, so every card in a row has the same height. */
+.reveal { height: 100%; }
+.reveal > :only-child { height: 100%; box-sizing: border-box; }
+
+/* ======================================================================
+   v2 — student-page (legacy) layout: title-block hero, split sections,
+   ruled sheets, one blue sheet for the call to action.
+   ====================================================================== */
+.legacyHero { padding: 2.5rem 0 4rem; border-bottom: 1px solid var(--line); }
+@media (min-width: 768px) { .legacyHero { padding: 3.5rem 0 5rem; } }
+.legacyHeroGrid { display: grid; gap: 3rem; align-items: end; }
+@media (min-width: 1024px) { .legacyHeroGrid { grid-template-columns: 1.3fr 0.7fr; gap: 4.5rem; } }
+.legacyHero .title { max-width: 15ch; }
+.titleBlock { margin: 0; background: var(--paper); border: 1px solid var(--ink); box-shadow: 12px 12px 0 var(--brand-tint); }
+.titleBlock > div { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; padding: .9rem 1.25rem; border-bottom: 1px solid var(--line); }
+.titleBlock > div:last-child { border-bottom: 0; }
+.titleBlock dt { font-size: var(--text-sm); color: var(--ink-soft); }
+.titleBlock dd { margin: 0; font-weight: 700; text-align: right; }
+.titleBlock > .titleBlockHead { background: var(--ink); color: #fff; border-bottom-color: var(--ink); }
+.titleBlockHead dt { color: rgba(255,255,255,.7); }
+.titleBlockHead dd { font-weight: 600; font-size: var(--text-sm); }
+
+/* Split: heading left (sticky), content right */
+@media (min-width: 1024px) {
+  .legacySplit { display: grid; grid-template-columns: 0.85fr 1.15fr; gap: 4rem; align-items: start; }
+  .legacySplitHead { position: sticky; top: 104px; }
+}
+.legacyPains { margin: 0; padding: 0; list-style: none; border-top: 2px solid var(--ink); display: block; }
+.legacyPainRow { display: grid; grid-template-columns: 40px 1fr; gap: 1.25rem; padding: 1.5rem 0; border-bottom: 1px solid var(--line); background: none; border-radius: 0; }
+.legacyPainIcon { width: 40px; height: 40px; border-radius: 0; background: var(--paper); border: 1px solid var(--line); color: var(--brand); }
+
+/* Outcomes: a ruled 2x2 sheet; the items are not a sequence, so no numbers */
+.legacyOutcomeGrid { gap: 0; border-top: 2px solid var(--ink); }
+@media (min-width: 760px) { .legacyOutcomeGrid { grid-template-columns: 1fr 1fr; } .legacyOutcomeGrid > :nth-child(2n) { border-left: 1px solid var(--line); padding-left: 2rem; } }
+.legacyOutcomeCard { padding: 1.75rem 2rem 1.75rem 0; background: none; border: 0; border-bottom: 1px solid var(--line); }
+.legacyOutcomeNum { display: none; }
+
+/* Deliverables + process */
+.legacyCheckList { border-top: 2px solid var(--ink); gap: 0; margin-top: 1.5rem; }
+@media (min-width: 640px) { .legacyCheckList { display: grid; grid-template-columns: 1fr 1fr; column-gap: 2rem; } }
+.legacyCheckItem { padding: .9rem 0; border-bottom: 1px solid var(--line); font-weight: 500; }
+.legacyProcessCard { background: var(--paper); color: var(--ink); border: 1px solid var(--ink); box-shadow: 12px 12px 0 var(--brand-tint); padding: 2rem; }
+.legacyProcessTitle { color: var(--ink); }
+.legacyStepper { position: relative; }
+.legacyStepper::before { content: ""; position: absolute; left: 17px; top: 18px; bottom: 18px; width: 1px; background: var(--brand); }
+.legacyStep { position: relative; }
+.legacyStepNum { position: relative; z-index: 1; display: inline-grid; place-items: center; flex-shrink: 0; width: 36px; height: 36px; font-size: .9rem; font-weight: 700; color: var(--brand); background: var(--paper); border: 1.5px solid var(--brand); border-radius: 50%; }
+.legacyStepTitle { color: var(--ink); }
+.legacyStepText { color: var(--ink-soft); }
+.legacyProcessLink { color: var(--brand); }
+.legacyProcessLink:hover { color: var(--brand-deep); }
+
+/* FAQ split */
+.legacyFaq { display: grid; }
+@media (min-width: 1024px) { .legacyFaq { grid-template-columns: 0.85fr 1.15fr; column-gap: 4rem; align-items: start; } .legacyFaq > .faqList { grid-column: 2; grid-row: 1; } .legacyFaq > .sectionTitle { grid-column: 1; grid-row: 1; } }
+.legacyFaq .faqList { border-top: 2px solid var(--ink); max-width: none; margin: 0; }
+.legacyFaq .faqItem { background: none; border: 0; border-bottom: 1px solid var(--line); }
+.legacyFaq .faqQuestion { padding-left: 0; padding-right: 0; }
+
+/* CTA: the blue sheet */
+.legacyCta { padding: 0 0 5rem; }
+.legacyCtaSheet {
+  display: grid; gap: 1.75rem; padding: 2.5rem 1.5rem; color: #fff; background-color: var(--sheet);
+  background-image: linear-gradient(rgba(255,255,255,.06) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.06) 1px, transparent 1px);
+  background-size: 24px 24px; outline: 1px solid var(--sheet); outline-offset: 6px;
+}
+@media (min-width: 960px) { .legacyCtaSheet { grid-template-columns: 1.4fr auto; align-items: end; column-gap: 3rem; padding: 3.5rem; } }
+.legacyCtaSheet .ctaTitle { color: #fff; text-align: left; margin: 0 0 .75rem; max-width: 18ch; }
+.legacyCtaSheet .ctaText { color: var(--ledger-muted); text-align: left; margin: 0; max-width: 52ch; }
+.legacyCtaSheet .heroCtas { justify-content: flex-start; margin: 0; }
+
+/* Related: ruled index (both layouts) */
+.relatedGrid { gap: 0; border-top: 2px solid var(--ink); }
+.relatedCard { height: 100%; border: 0; border-bottom: 1px solid var(--line); background: none; padding: 1.5rem 3rem 1.5rem 1rem; }
+@media (min-width: 760px) { .relatedGrid > li + li .relatedCard { border-left: 1px solid var(--line); } }
+.relatedCard:hover { background: var(--brand-tint); }
+
+/* v2: step connectors run node to node. */
+@media (min-width: 860px) {
+  .timeline::before { display: none; }
+  .tStep { overflow: visible; }
+  .tStep:not(:last-child)::after { content: ""; position: absolute; top: calc(1.75rem + 22px); left: calc(1.75rem + 52px); right: calc(-2rem - 1px); height: 1px; background: var(--brand); z-index: 2; }
+}
+
+.faqAside { margin: 1.5rem 0 2rem; padding: 1.25rem; background: var(--paper); border: 1px solid var(--line); }
+.faqAside p { margin: 0 0 .75rem; font-weight: 600; color: var(--ink); }
+.faqAsideBtn { display: inline-flex; align-items: center; min-height: 48px; padding: 0 1.25rem; font-weight: 600; color: #fff; background: var(--whatsapp); border-radius: var(--radius); }
+.faqAsideBtn:hover { color: #fff; filter: brightness(.92); }
+.faqAside small { display: block; margin-top: .6rem; color: var(--ink-muted); font-size: var(--text-sm); }
+@media (min-width: 1024px) {
+  .legacyFaq > .faqHead { grid-column: 1; grid-row: 1; position: sticky; top: 104px; align-self: start; }
+  .legacyFaq > .faqList { grid-column: 2; grid-row: 1; }
+  .faqAside { margin-bottom: 0; }
+}

@@ -87,9 +87,9 @@ export default function StartAProjectPage() {
       {/* ── HERO: dossier header ─────────────────────── */}
       <section className={styles.hero} aria-labelledby="start-heading">
         <div className="container">
-          <p className={styles.dossierNo}>Intake · Nº 01</p>
+          <p className={styles.dossierNo}>Start a project</p>
           <h1 id="start-heading" className={styles.heroTitle}>
-            Get a detailed <em>quote.</em>
+            Get a detailed quote.
           </h1>
           <p className={styles.heroLede}>
             Four required fields, two minutes of your time. A human reads your brief and replies

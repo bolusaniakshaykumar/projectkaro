@@ -1,90 +1,74 @@
+/**
+ * Hero drawing: a business website drafted as a technical drawing (desktop + phone),
+ * annotated with what every ProjectKaro site actually ships with. Lines draw in once on load.
+ * Decorative: the same facts are stated in text on the page.
+ */
 import styles from "./page.module.css";
 
-/**
- * Hero signature visual: a browser mockup of a sample business website,
- * with two floating proof cards. Pure CSS, no images, mobile-safe.
- * The sample business is fictional and labeled as a sample concept.
- */
 export default function HeroVisual() {
   return (
-    <div className={styles.mockWrap}>
-      <figure
-        className={styles.heroMock}
-        role="img"
-        aria-label="Sample concept: a professional business website designed by ProjectKaro"
-      >
-        <span className={styles.mockSample}>Sample concept</span>
-        <div className={styles.mockChrome} aria-hidden="true">
-          <span className={styles.mockDot} />
-          <span className={styles.mockDot} />
-          <span className={styles.mockDot} />
-          <span className={styles.mockUrl}>yourbusiness.com</span>
-        </div>
-        <div className={styles.mockPage} aria-hidden="true">
-          <div className={styles.mockNav}>
-            <span className={styles.mockLogo} />
-            <span className={styles.mockBrand}>Northwind Traders</span>
-            <span className={styles.mockLinks}>
-              <span>Services</span>
-              <span>Work</span>
-              <span>About</span>
-              <span>Contact</span>
-            </span>
-            <span className={styles.mockNavCta}>Get a quote</span>
-          </div>
-          <div className={styles.mockHero}>
-            <div className={styles.mockHeroCopy}>
-              <span className={styles.mockEyebrow}>Trusted since 2012</span>
-              <span className={styles.mockH1}>Built for business. Designed to convert.</span>
-              <span className={styles.mockSub}>
-                A fast, professional website that turns visitors into enquiries.
-              </span>
-              <span className={styles.mockCtas}>
-                <span className={styles.mockBtn}>Get a free quote</span>
-                <span className={styles.mockBtnGhost}>See our work</span>
-              </span>
-            </div>
-            <div className={styles.mockHeroMedia}>
-              <span className={styles.mockMediaBlock}>
-                <span className={styles.mockMediaBar} />
-                <span className={styles.mockMediaBarShort} />
-              </span>
-            </div>
-          </div>
-          <div className={styles.mockStrip}>
-            <div className={styles.mockStripItem}>
-              <span className={styles.mockStripTitle}>Web design</span>
-              <span className={styles.mockStripDesc}>Custom, fast, mobile-first</span>
-            </div>
-            <div className={styles.mockStripItem}>
-              <span className={styles.mockStripTitle}>SEO ready</span>
-              <span className={styles.mockStripDesc}>Found on Google, built to rank</span>
-            </div>
-            <div className={styles.mockStripItem}>
-              <span className={styles.mockStripTitle}>Support</span>
-              <span className={styles.mockStripDesc}>Documentation included</span>
-            </div>
-          </div>
-        </div>
-      </figure>
-      <div className={styles.floatCardA} aria-hidden="true">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-          <circle cx="12" cy="12" r="10" /><polyline points="12 6 12 12 16 14" />
-        </svg>
-        <span>
-          <strong>Quote in 24 hours</strong>
-          <em>Detailed, in writing</em>
-        </span>
-      </div>
-      <div className={styles.floatCardB} aria-hidden="true">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-          <path d="M20.59 13.41 11 3.83A2 2 0 0 0 9.59 3.24H4a1 1 0 0 0-1 1v5.59a2 2 0 0 0 .59 1.41l9.58 9.59a2 2 0 0 0 2.83 0l4.59-4.59a2 2 0 0 0 0-2.83z" /><circle cx="7.5" cy="7.5" r="1.2" fill="currentColor" />
-        </svg>
-        <span>
-          <strong>Starting from ₹15,000</strong>
-          <em>Priced per project</em>
-        </span>
-      </div>
-    </div>
+    <figure className={styles.drawing} aria-hidden="true">
+      <svg viewBox="10 10 560 470" className={styles.drawingSvg} fill="none" strokeLinecap="round" strokeLinejoin="round">
+        {/* Desktop frame */}
+        <g className={styles.ink}>
+          <rect x="40" y="60" width="380" height="250" rx="2" pathLength={1} className={styles.draw} />
+          <line x1="40" y1="84" x2="420" y2="84" pathLength={1} className={styles.draw} />
+          <circle cx="54" cy="72" r="3" /><circle cx="66" cy="72" r="3" /><circle cx="78" cy="72" r="3" />
+          {/* nav */}
+          <rect x="58" y="98" width="70" height="10" rx="1" className={styles.fillInk} />
+          <line x1="250" y1="103" x2="280" y2="103" /><line x1="292" y1="103" x2="322" y2="103" /><line x1="334" y1="103" x2="350" y2="103" />
+          <rect x="362" y="96" width="44" height="14" rx="2" className={styles.fillBlue} />
+          {/* hero copy */}
+          <rect x="58" y="134" width="190" height="14" rx="1" className={styles.fillInk} />
+          <rect x="58" y="154" width="150" height="14" rx="1" className={styles.fillInk} />
+          <line x1="58" y1="182" x2="226" y2="182" /><line x1="58" y1="192" x2="210" y2="192" />
+          <rect x="58" y="208" width="72" height="20" rx="2" className={styles.fillBlue} />
+          <rect x="138" y="208" width="72" height="20" rx="2" pathLength={1} className={styles.draw} />
+          {/* image block with cross (drafting convention for "image here") */}
+          <rect x="262" y="128" width="142" height="104" pathLength={1} className={styles.draw} />
+          <line x1="262" y1="128" x2="404" y2="232" className={styles.faint} /><line x1="404" y1="128" x2="262" y2="232" className={styles.faint} />
+          {/* three service columns */}
+          <rect x="58" y="250" width="106" height="44" pathLength={1} className={styles.draw} />
+          <rect x="176" y="250" width="106" height="44" pathLength={1} className={styles.draw} />
+          <rect x="294" y="250" width="110" height="44" pathLength={1} className={styles.draw} />
+        </g>
+
+        {/* Phone frame */}
+        <g className={styles.ink}>
+          <rect x="400" y="170" width="120" height="230" rx="14" pathLength={1} className={`${styles.draw} ${styles.paperFill}`} />
+          <line x1="444" y1="182" x2="476" y2="182" />
+          <rect x="414" y="200" width="60" height="9" rx="1" className={styles.fillInk} />
+          <rect x="414" y="222" width="92" height="11" rx="1" className={styles.fillInk} />
+          <rect x="414" y="238" width="70" height="11" rx="1" className={styles.fillInk} />
+          <line x1="414" y1="260" x2="500" y2="260" /><line x1="414" y1="269" x2="490" y2="269" />
+          <rect x="414" y="284" width="92" height="52" pathLength={1} className={styles.draw} />
+          <line x1="414" y1="284" x2="506" y2="336" className={styles.faint} /><line x1="506" y1="284" x2="414" y2="336" className={styles.faint} />
+          {/* WhatsApp button */}
+          <rect x="414" y="350" width="92" height="22" rx="11" className={styles.fillGreen} />
+        </g>
+
+        {/* Dimension line: phone width */}
+        <g className={styles.dim}>
+          <line x1="400" y1="414" x2="520" y2="414" pathLength={1} className={styles.draw} />
+          <line x1="400" y1="408" x2="400" y2="420" /><line x1="520" y1="408" x2="520" y2="420" />
+          <text x="460" y="432" textAnchor="middle">360 px</text>
+        </g>
+
+        {/* Callouts */}
+        <g className={styles.callout}>
+          <line x1="506" y1="361" x2="552" y2="361" /><line x1="552" y1="361" x2="552" y2="452" />
+          <circle cx="506" cy="361" r="3" />
+          <text x="552" y="470" textAnchor="end">WhatsApp enquiry button</text>
+        </g>
+        <g className={styles.callout}>
+          <line x1="384" y1="96" x2="384" y2="34" /><circle cx="384" cy="96" r="3" />
+          <text x="384" y="26" textAnchor="middle">Quote button on every page</text>
+        </g>
+        <g className={styles.callout}>
+          <line x1="110" y1="294" x2="110" y2="350" /><circle cx="110" cy="294" r="3" />
+          <text x="40" y="368">Services written for Google search</text>
+        </g>
+      </svg>
+    </figure>
   );
 }

@@ -191,26 +191,6 @@ const ALL_SERVICES_FOR_SCHEMA = SERVICE_CATEGORIES.flatMap((category) =>
   }))
 );
 
-const ARROW_ICON = (
-  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-    <line x1="5" y1="12" x2="19" y2="12" />
-    <polyline points="12 5 19 12 12 19" />
-  </svg>
-);
-
-const CHECK_ICON = (
-  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-    <polyline points="20 6 9 17 4 12" />
-  </svg>
-);
-
-/** Light icon-tile tint per service group (all from existing brand tokens). */
-const TINT_CLASSES: Record<string, string> = {
-  web: styles.tintWeb,
-  student: styles.tintStudent,
-  special: styles.tintSpecial,
-};
-
 export default function ServicesPage() {
   const pageTitle = "Our Services";
 
@@ -232,164 +212,82 @@ export default function ServicesPage() {
         ]}
       />
 
-      {/* ── HERO ───────────────────────────────────────── */}
+            {/* Hero */}
       <section className={styles.hero} aria-labelledby="services-hero-h">
         <div className="container">
-          <div className={styles.heroCopy}>
-            <p className={styles.eyebrow}>
-              <span className={styles.eyebrowDot} aria-hidden="true" />
-              Services
-            </p>
-            <h1 id="services-hero-h" className={styles.heroTitle}>
-              What we build, <em>end to end.</em>
-            </h1>
-            <p className={styles.heroLede}>
-              Ten services across web development, student projects, and specialised
-              technical work. Every engagement starts the same way: a detailed quote within 24 hours.
-            </p>
-            <div className={styles.heroMeta}>
-              <span>10 services</span>
-              <span>3 disciplines</span>
-              <span>Quote within 24 hours</span>
+          <div className={styles.heroGrid}>
+            <div>
+              <p className={`annot ${styles.place}`}>Services</p>
+              <h1 id="services-hero-h" className={styles.heroTitle}>
+                What we build, end to end.
+              </h1>
+              <p className={styles.heroLede}>
+                Ten services across web development, student projects, and specialised technical work. Every
+                engagement starts the same way: a detailed written quote.
+              </p>
+            </div>
+            <div className={styles.standard}>
+              <p>
+                <strong>The standard, in one line:</strong> every project ships with source code, documentation,
+                and a handover session.
+              </p>
+              <Link href="/start-a-project" className="btn btn--primary">Get a quote</Link>
             </div>
           </div>
-        </div>
-      </section>
-
-      {/* ── REASSURANCE STRIP ──────────────────────────── */}
-      <section className={styles.reassure} aria-label="Our delivery standard">
-        <div className="container">
-          <div className={styles.reassureInner}>
-            <p className={styles.reassureText}>
-              <strong>The standard, in one line:</strong> every project ships with source code,
-              documentation, and a handover session.
-            </p>
-            <Link href="/start-a-project" className={`${styles.reassureCta} btn btn--primary`}>
-              Get a quote {ARROW_ICON}
-            </Link>
-          </div>
-        </div>
-      </section>
-
-      {/* ── SERVICES ───────────────────────────────────── */}
-      <section className={styles.services} aria-labelledby="services-heading">
-        <div className="container">
-          <div className={styles.sectionHeader}>
-            <p className={styles.sectionEyebrow}>Services</p>
-            <h2 id="services-heading" className={styles.sectionHeading}>
-              What we build
-            </h2>
-            <p className={styles.sectionSub}>
-              Ten services across three disciplines. Every engagement starts the same way: a detailed quote within 24 hours.
-            </p>
-          </div>
-
-          {/* Sticky group nav */}
-          <nav className={styles.tabs} aria-label="Jump to a service group">
-            <ul className={styles.tabList}>
-              {SERVICE_CATEGORIES.map((category) => (
-                <li key={category.id}>
-                  <a href={`#${category.id}`} className={styles.tab}>
-                    {category.category}
-                    <span className={styles.tabCount}>{category.services.length}</span>
-                  </a>
-                </li>
-              ))}
-            </ul>
+          <nav className={styles.jump} aria-label="Jump to a service group">
+            {SERVICE_CATEGORIES.map((c) => (
+              <a key={c.id} href={`#${c.id}`}>
+                {c.category} <span>{c.services.length}</span>
+              </a>
+            ))}
           </nav>
+        </div>
+      </section>
 
-          {SERVICE_CATEGORIES.map((category, ci) => {
-            const artOffset = SERVICE_CATEGORIES.slice(0, ci).reduce(
-              (n, c) => n + c.services.length,
-              0
-            );
-            return (
-              <section
-                key={category.id}
-                id={category.id}
-                className={`${styles.chapter} ${TINT_CLASSES[category.tint]}`}
-                aria-labelledby={`${category.id}-h`}
-              >
-                <div className={styles.chapterHead}>
-                  <div>
-                    <h3 id={`${category.id}-h`} className={styles.chapterTitle}>
-                      {category.category}
-                    </h3>
-                    <p className={styles.chapterDesc}>{category.description}</p>
-                  </div>
-                  <span className={styles.chapterCount}>
-                    {category.services.length} {category.services.length === 1 ? "service" : "services"}
-                  </span>
-                </div>
-
-                <div className={styles.cardGrid}>
-                  {category.services.map((service, si) => {
-                    const serviceNumber = artOffset + si + 1;
-                    return (
-                      <article key={service.title} className={styles.serviceCard}>
-                        <div className={styles.cardTop}>
-                          <span className={styles.iconTile} aria-hidden="true">
-                            {service.icon}
-                          </span>
-                          <span className={styles.cardNum}>
-                            {String(serviceNumber).padStart(2, "0")}
-                          </span>
-                        </div>
-                        <h4 className={styles.cardTitle}>{service.title}</h4>
-                        <p className={styles.cardDesc}>{service.description}</p>
-                        <div className={styles.cardOutcome}>
-                          <span className={styles.outcomeLabel}>The outcome</span>
-                          <p>{service.outcome}</p>
-                        </div>
-                        <ul
-                          className={styles.cardDeliverables}
-                          aria-label={`Included with ${service.title}`}
-                        >
-                          {service.deliverables.map((deliverable) => (
-                            <li key={deliverable}>
-                              {CHECK_ICON}
-                              <span>{deliverable}</span>
-                            </li>
-                          ))}
-                        </ul>
-                        <div className={styles.cardLinks}>
-                          {service.learnMore && (
-                            <Link
-                              href={service.learnMore}
-                              className={styles.cardLink}
-                              aria-label={`Learn more about ${service.title}`}
-                            >
-                              Learn more {ARROW_ICON}
-                            </Link>
-                          )}
-                          <Link
-                            href="/start-a-project"
-                            className={`${styles.cardCta} btn btn--primary`}
-                            aria-label={`Get a quote for ${service.title}`}
-                          >
-                            Get a quote {ARROW_ICON}
-                          </Link>
-                        </div>
-                      </article>
-                    );
-                  })}
-                </div>
-              </section>
-            );
-          })}
-
-          <div className={styles.pricingNote} role="note">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <circle cx="12" cy="12" r="10" />
-              <line x1="12" y1="8" x2="12" y2="12" />
-              <line x1="12" y1="16" x2="12.01" y2="16" />
-            </svg>
-            <p>
-              <strong>Pricing is per project, quoted after we read your requirements.</strong>{" "}
-              No packages, no hidden fees. Submit your details and ProjectKaro responds within 24 hours
-              with a detailed proposal and timeline.
-            </p>
-          </div>
+      {/* The index: one ruled row per service */}
+      <section className={styles.index} aria-labelledby="services-heading">
+        <div className="container">
+          <h2 id="services-heading" className="visually-hidden">What we build</h2>
+          {SERVICE_CATEGORIES.map((category) => (
+            <section key={category.id} id={category.id} className={styles.group} aria-labelledby={`${category.id}-h`}>
+              <header className={styles.groupHead}>
+                <h3 id={`${category.id}-h`}>{category.category}</h3>
+                <p>{category.description}</p>
+              </header>
+              <ul className={styles.rows} role="list">
+                {category.services.map((service) => (
+                  <li key={service.title} className={styles.row}>
+                    <div className={styles.rowName}>
+                      <span className={styles.rowIcon} aria-hidden="true">{service.icon}</span>
+                      <h4>
+                        {service.learnMore ? <Link href={service.learnMore}>{service.title}</Link> : service.title}
+                      </h4>
+                    </div>
+                    <div className={styles.rowBody}>
+                      <p>{service.description}</p>
+                      <p className={styles.outcome}><span>Outcome</span>{service.outcome}</p>
+                    </div>
+                    <div className={styles.rowIncl}>
+                      <ul aria-label={`Included with ${service.title}`}>
+                        {service.deliverables.map((d) => <li key={d}>{d}</li>)}
+                      </ul>
+                      <div className={styles.rowLinks}>
+                        {service.learnMore && (
+                          <Link href={service.learnMore} aria-label={`Learn more about ${service.title}`}>Learn more</Link>
+                        )}
+                        <Link href="/start-a-project" aria-label={`Get a quote for ${service.title}`}>Get a quote</Link>
+                      </div>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ))}
+          <p className={styles.pricingNote} role="note">
+            <strong>Pricing is per project, quoted after we read your requirements.</strong> No packages, no hidden
+            fees. Submit your details and ProjectKaro responds with a detailed proposal and timeline.{" "}
+            <Link href="/pricing">See starting prices</Link>.
+          </p>
         </div>
       </section>
 

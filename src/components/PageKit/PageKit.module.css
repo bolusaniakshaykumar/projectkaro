@@ -134,3 +134,12 @@
     bottom: 10rem;
   }
 }
+
+/* v2 overrides */
+.stickyBar { border-radius: 0; box-shadow: none; border: 1px solid var(--ink); }
+.stickyBtn { border-radius: var(--radius); }
+.backTop { box-shadow: none; border: 1px solid var(--line); }
+
+/* v2: cards fill their grid cell, so every card in a row has the same height. */
+.reveal { height: 100%; }
+.reveal > :only-child { height: 100%; box-sizing: border-box; }

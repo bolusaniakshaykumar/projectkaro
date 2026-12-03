@@ -337,7 +337,7 @@ export default function HyderabadPage() {
                 </div>
                 <div className={styles.mockBody}>
                   <p className={styles.mockKicker}>Welcome</p>
-                  <p className={styles.mockTitle}>Sample business homepage (sample)</p>
+                  <p className={styles.mockTitle}>Your clinic, salon or shop</p>
                   <span className={styles.mockCta}>Enquire on WhatsApp</span>
                   <div className={styles.mockChips} aria-hidden="true">
                     <span>Services</span>
@@ -360,7 +360,7 @@ export default function HyderabadPage() {
                 </span>
                 <span className={styles.floatText}>
                   <strong>New enquiry</strong>
-                  <span>Hi, I need a quote for my site. (sample)</span>
+                  <span>From your website, on WhatsApp</span>
                 </span>
               </div>
               <div className={`${styles.floatCard} ${styles.floatCardPin}`} aria-hidden="true">
@@ -372,7 +372,7 @@ export default function HyderabadPage() {
                 </span>
                 <span className={styles.floatText}>
                   <strong>Found on Google</strong>
-                  <span>Local search ready (sample)</span>
+                  <span>Set up for local search</span>
                 </span>
               </div>
             </Reveal>
@@ -558,10 +558,16 @@ export default function HyderabadPage() {
       <section className={styles.faq} aria-labelledby="hyd-faq-heading">
         <div className="container">
           <Reveal className={styles.faqInner}>
-            <p className={styles.sectionEyebrow}>FAQ</p>
+            <div className={styles.faqHead}>
             <h2 id="hyd-faq-heading" className={styles.sectionTitle}>
               Common questions
             </h2>
+              <div className={styles.faqAside}>
+                <p>Not answered here?</p>
+                <a href={WHATSAPP_LINK} target="_blank" rel="noopener noreferrer" className={styles.faqAsideBtn}>Ask us on WhatsApp</a>
+                <small>A person replies, not a bot.</small>
+              </div>
+            </div>
             <div className={styles.faqList}>
               {FAQS.map((faq) => (
                 <details key={faq.question} className={styles.faqItem}>

@@ -274,6 +274,39 @@ export default function GymDemo() {
           </div>
         </section>
 
+        <section id="timetable" className={`${styles.section} ${styles.sectionDark}`}>
+          <div className={styles.container}>
+            <div className={styles.sectionHead}>
+              <h2 className={styles.sectionTitle}>This week on the floor</h2>
+              <p className={styles.sectionSub}>Coached classes, Monday to Saturday. Turn up 10 minutes early for your first one. (Sample timetable)</p>
+            </div>
+            <div className={styles.timetableWrap}>
+              <table className={styles.timetable}>
+                <thead>
+                  <tr>
+                    <th scope="col">Time</th>
+                    {["Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map((d) => <th key={d} scope="col">{d}</th>)}
+                  </tr>
+                </thead>
+                <tbody>
+                  {[
+                    ["6:00 AM", "Strength", "HIIT", "Strength", "HIIT", "Strength", "Open gym"],
+                    ["7:30 AM", "Yoga", "Mobility", "Yoga", "Mobility", "Yoga", "HIIT"],
+                    ["6:00 PM", "HIIT", "Strength", "HIIT", "Strength", "HIIT", "—"],
+                    ["7:30 PM", "Mobility", "Yoga", "Mobility", "Yoga", "Open gym", "—"],
+                  ].map(([time, ...cls]) => (
+                    <tr key={time}>
+                      <th scope="row">{time}</th>
+                      {cls.map((c, i) => (
+                        <td key={i} data-kind={c.split(" ")[0].toLowerCase()}>{c}</td>
+                      ))}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
         <section id="trainers" className={`${styles.section} ${styles.sectionAlt}`}>
           <div className={styles.container}>
             <div className={styles.sectionHead}>

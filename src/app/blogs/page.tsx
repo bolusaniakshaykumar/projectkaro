@@ -10,6 +10,14 @@ import styles from "./page.module.css";
 
 const POSTS = [
   {
+    slug: "clinic-website-cost-hyderabad",
+    title: "How much does a clinic website cost in Hyderabad?",
+    date: "3 December 2026",
+    dateTime: "2026-12-03",
+    excerpt:
+      "The price bands from ₹15,000, what pushes a doctor or dental website up, the running costs quotes hide, and five questions to ask before you pay.",
+  },
+  {
     slug: "website-development-near-me-hyderabad",
     title: "Website development near me: how to choose a local developer in Hyderabad",
     date: "27 November 2026",

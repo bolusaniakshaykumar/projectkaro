@@ -7,6 +7,10 @@ import {
 } from "@/components/DemoShell/demo-constants";
 import BookingForm from "./BookingForm";
 import styles from "./page.module.css";
+import { Newsreader, Hanken_Grotesk } from "next/font/google";
+
+const display = Newsreader({ subsets: ["latin"], weight: ["400", "500"], style: ["normal", "italic"], variable: "--gs-display", display: "swap" });
+const body = Hanken_Grotesk({ subsets: ["latin"], weight: ["400", "500", "600"], variable: "--gs-body", display: "swap" });
 import JsonLd from "@/components/JsonLd";
 import { webPageSchema, breadcrumbSchema } from "@/lib/seo";
 
@@ -169,7 +173,7 @@ export default function DermatologistDemo() {
     <DemoShell businessName="GlowSkin Clinic"
       industryPath="/websites-for-doctors"
       industryLabel="doctors">
-      <div className={styles.page}>
+      <div className={`${styles.page} ${display.variable} ${body.variable}`}>
         <header className={styles.siteHeader}>
           <a href="#top" className={styles.logo}>
             <span className={styles.logoMark}>
@@ -243,19 +247,20 @@ export default function DermatologistDemo() {
                 </li>
               </ul>
             </div>
-            <div className={styles.heroArt} aria-hidden="true">
-              <div className={styles.heroArtCard}>
-                <SparkleIcon className={styles.heroSparkle} />
-              </div>
-              <div className={`${styles.heroChip} ${styles.heroChipTop}`}>
-                <ShieldIcon className={styles.checkIcon} />
-                Patch test first, always
-              </div>
-              <div className={`${styles.heroChip} ${styles.heroChipBottom}`}>
-                <ClockIcon className={styles.checkIcon} />
-                30-minute consultations
-              </div>
-            </div>
+            <figure className={styles.skinScale}>
+              <ol className={styles.swatches} aria-label="Skin types I to VI on the Fitzpatrick scale">
+                {[
+                  ["I", "#f6e3d4"], ["II", "#ecc9ad"], ["III", "#d9a57f"],
+                  ["IV", "#b57a52"], ["V", "#875334"], ["VI", "#4f3021"],
+                ].map(([n, c]) => (
+                  <li key={n} style={{ background: c }}><span>{n}</span></li>
+                ))}
+              </ol>
+              <figcaption>
+                <strong>Plans for skin types I to VI.</strong> Most of our patients are types III to V,
+                so lasers and peels are tuned for Indian skin. Patch test first, always.
+              </figcaption>
+            </figure>
           </div>
         </section>
 

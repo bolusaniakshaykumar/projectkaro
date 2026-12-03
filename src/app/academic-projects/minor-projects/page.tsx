@@ -260,6 +260,7 @@ export default function MinorProjectsPage() {
           "2 to 5 days" stat is the visual climax. */}
       <section className={styles.hero} aria-labelledby="minor-title">
         <div className="container">
+          <div className={styles.heroGrid}>
           <Reveal className={styles.heroCenter}>
             <p className={styles.eyebrow}>Minor Projects</p>
             <h1 id="minor-title" className={styles.title}>
@@ -304,9 +305,15 @@ export default function MinorProjectsPage() {
               </a>
             </div>
           </Reveal>
+          <ol className={styles.dayPlan} aria-label="A typical five-day minor project">
+            <li><span>Day 1</span><strong>Topic and quote confirmed</strong>Your approved title, review date and price, in writing.</li>
+            <li><span>Day 2 to 3</span><strong>Working code</strong>Built, tested and running on your laptop, not just ours.</li>
+            <li><span>Day 4</span><strong>Documentation</strong>Report and slides that match what the code does.</li>
+            <li><span>Day 5</span><strong>Walkthrough</strong>We explain every part, so you can answer the reviewer.</li>
+          </ol>
+          </div>
         </div>
       </section>
-
       {/* Outcomes: tight 2x2 grid. Fast reading, fast rhythm. */}
       <section className={styles.outcomes} aria-labelledby="outcomes-heading">
         <div className="container">
@@ -423,10 +430,16 @@ export default function MinorProjectsPage() {
       <section className={styles.faq} aria-labelledby="minor-faq-heading">
         <div className="container">
           <Reveal className={styles.faqInner}>
-            <p className={styles.sectionEyebrow}>FAQ</p>
+            <div className={styles.faqHead}>
             <h2 id="minor-faq-heading" className={styles.sectionTitle}>
               Common questions
             </h2>
+              <div className={styles.faqAside}>
+                <p>Not answered here?</p>
+                <a href={WHATSAPP_LINK} target="_blank" rel="noopener noreferrer" className={styles.faqAsideBtn}>Ask us on WhatsApp</a>
+                <small>A person replies, not a bot.</small>
+              </div>
+            </div>
             <div className={styles.faqList}>
               {FAQS.map((faq) => (
                 <details key={faq.question} className={styles.faqItem}>
