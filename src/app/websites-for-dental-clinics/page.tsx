@@ -16,8 +16,9 @@ const pageDescription =
   "Dental clinic websites in Hyderabad that turn Google searches into appointment enquiries. Treatments, doctor profiles, WhatsApp booking and local SEO. Proposal within 24 hours.";
 
 export const metadata = createPageMetadata({
-  title: `${pageTitle} in Hyderabad`,
-  description: pageDescription,
+  title: "Dental Clinic Website in Hyderabad, from ₹15,000",
+  description:
+    "Dental clinic websites in Hyderabad from ₹15,000: treatment pages, doctor profiles, WhatsApp booking and local SEO that turns Google searches into appointments. Proposal in 24 hours.",
   path: PATH,
   keywords: [
     "dental clinic website hyderabad",

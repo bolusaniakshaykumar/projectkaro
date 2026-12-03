@@ -90,6 +90,14 @@ const POSTS = [
       "Instagram creates demand, a website captures it. A practical comparison of discovery, ownership, enquiries, and trust, with a clear verdict for local businesses.",
   },
   {
+    slug: "clinic-website-cost-hyderabad",
+    title: "How much does a clinic website cost in Hyderabad?",
+    date: "3 December 2026",
+    dateTime: "2026-12-03",
+    excerpt:
+      "The price bands from ₹15,000, what pushes a doctor or dental website up, the running costs quotes hide, and five questions to ask before you pay.",
+  },
+  {
     slug: "dental-clinic-website-checklist",
     title: "What should a dental clinic website contain?",
     date: "4 October 2026",

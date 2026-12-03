@@ -16,8 +16,9 @@ const pageDescription =
   "Professional websites for doctors and specialty practices in Hyderabad. Profiles, treatments, appointment booking and local SEO. Proposal within 24 hours.";
 
 export const metadata = createPageMetadata({
-  title: `${pageTitle} in Hyderabad`,
-  description: pageDescription,
+  title: "Website for Doctors in Hyderabad, from ₹15,000",
+  description:
+    "Websites for doctors and clinics in Hyderabad from ₹15,000: treatment pages, doctor profile, WhatsApp appointment booking and local SEO. You own the site. Proposal in 24 hours.",
   path: PATH,
   keywords: [
     "website for doctors hyderabad",

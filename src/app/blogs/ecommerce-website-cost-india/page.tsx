@@ -10,9 +10,9 @@ import {
 import extras from "../post-extras.module.css";
 
 const PATH = "/blogs/ecommerce-website-cost-india";
-const TITLE = "How Much Does an E-commerce Website Cost in India?";
+const TITLE = "E-commerce Website Cost in India (2026): Real Price Ranges";
 const DESCRIPTION =
-  "E-commerce website pricing explained honestly: what drives the cost (catalogue size, payments, shipping, custom features), when Shopify or WooCommerce makes sense versus a custom build, and ProjectKaro's real starting band.";
+  "What an e-commerce website really costs in India in 2026: price ranges by catalogue size, payments and shipping, Shopify or WooCommerce versus custom, and ProjectKaro's starting price of ₹30,000.";
 const DATE_PUBLISHED = "2026-10-04";
 
 export const metadata = createPageMetadata({
