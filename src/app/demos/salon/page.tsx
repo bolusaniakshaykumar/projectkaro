@@ -1,10 +1,23 @@
 import { createPageMetadata } from "@/lib/seo";
 import DemoShell from "@/components/DemoShell/DemoShell";
 import DemoClient from "./DemoClient";
-import { Bodoni_Moda, Jost } from "next/font/google";
+import localFont from "next/font/local";
 
-const display = Bodoni_Moda({ subsets: ["latin"], weight: ["400", "500", "600"], style: ["normal", "italic"], variable: "--sl-display", display: "swap" });
-const body = Jost({ subsets: ["latin"], weight: ["400", "500", "600"], variable: "--sl-body", display: "swap" });
+const display = localFont({
+  src: [
+    { path: "../../../fonts/bodoni-moda/bodoni-moda-400-600-italic.woff2", weight: "400 600", style: "italic" },
+    { path: "../../../fonts/bodoni-moda/bodoni-moda-400-600-normal.woff2", weight: "400 600", style: "normal" },
+  ],
+  variable: "--sl-display",
+  display: "swap",
+});
+const body = localFont({
+  src: [
+    { path: "../../../fonts/jost/jost-400-600-normal.woff2", weight: "400 600", style: "normal" },
+  ],
+  variable: "--sl-body",
+  display: "swap",
+});
 import JsonLd from "@/components/JsonLd";
 import { webPageSchema, breadcrumbSchema } from "@/lib/seo";
 

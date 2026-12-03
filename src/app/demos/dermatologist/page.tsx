@@ -7,10 +7,23 @@ import {
 } from "@/components/DemoShell/demo-constants";
 import BookingForm from "./BookingForm";
 import styles from "./page.module.css";
-import { Newsreader, Hanken_Grotesk } from "next/font/google";
+import localFont from "next/font/local";
 
-const display = Newsreader({ subsets: ["latin"], weight: ["400", "500"], style: ["normal", "italic"], variable: "--gs-display", display: "swap" });
-const body = Hanken_Grotesk({ subsets: ["latin"], weight: ["400", "500", "600"], variable: "--gs-body", display: "swap" });
+const display = localFont({
+  src: [
+    { path: "../../../fonts/newsreader/newsreader-400-500-italic.woff2", weight: "400 500", style: "italic" },
+    { path: "../../../fonts/newsreader/newsreader-400-500-normal.woff2", weight: "400 500", style: "normal" },
+  ],
+  variable: "--gs-display",
+  display: "swap",
+});
+const body = localFont({
+  src: [
+    { path: "../../../fonts/hanken-grotesk/hanken-grotesk-400-600-normal.woff2", weight: "400 600", style: "normal" },
+  ],
+  variable: "--gs-body",
+  display: "swap",
+});
 import JsonLd from "@/components/JsonLd";
 import { webPageSchema, breadcrumbSchema } from "@/lib/seo";
 

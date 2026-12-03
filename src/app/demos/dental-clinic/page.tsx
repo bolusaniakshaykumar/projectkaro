@@ -7,10 +7,22 @@ import {
 } from "@/components/DemoShell/demo-constants";
 import AppointmentForm from "./AppointmentForm";
 import styles from "./page.module.css";
-import { Bricolage_Grotesque, Figtree } from "next/font/google";
+import localFont from "next/font/local";
 
-const display = Bricolage_Grotesque({ subsets: ["latin"], weight: ["500", "700", "800"], variable: "--dc-display", display: "swap" });
-const body = Figtree({ subsets: ["latin"], weight: ["400", "500", "600"], variable: "--dc-body", display: "swap" });
+const display = localFont({
+  src: [
+    { path: "../../../fonts/bricolage-grotesque/bricolage-grotesque-500-800-normal.woff2", weight: "500 800", style: "normal" },
+  ],
+  variable: "--dc-display",
+  display: "swap",
+});
+const body = localFont({
+  src: [
+    { path: "../../../fonts/figtree/figtree-400-600-normal.woff2", weight: "400 600", style: "normal" },
+  ],
+  variable: "--dc-body",
+  display: "swap",
+});
 import JsonLd from "@/components/JsonLd";
 import { webPageSchema, breadcrumbSchema } from "@/lib/seo";
 

@@ -1,8 +1,14 @@
 import DemoShell from "@/components/DemoShell/DemoShell";
 import CoachingDemo from "./demo";
-import { Lexend } from "next/font/google";
+import localFont from "next/font/local";
 
-const lexend = Lexend({ subsets: ["latin"], weight: ["400", "500", "600", "700", "800"], variable: "--cc-font", display: "swap" });
+const lexend = localFont({
+  src: [
+    { path: "../../../fonts/lexend/lexend-400-800-normal.woff2", weight: "400 800", style: "normal" },
+  ],
+  variable: "--cc-font",
+  display: "swap",
+});
 import JsonLd from "@/components/JsonLd";
 import { webPageSchema, breadcrumbSchema, createPageMetadata } from "@/lib/seo";
 

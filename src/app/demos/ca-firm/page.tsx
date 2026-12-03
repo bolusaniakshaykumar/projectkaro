@@ -1,9 +1,23 @@
 import DemoShell from "@/components/DemoShell/DemoShell";
 import CaFirmDemo from "./demo";
-import { IBM_Plex_Serif, IBM_Plex_Sans } from "next/font/google";
+import localFont from "next/font/local";
 
-const display = IBM_Plex_Serif({ subsets: ["latin"], weight: ["400", "500", "600"], variable: "--ca-display", display: "swap" });
-const body = IBM_Plex_Sans({ subsets: ["latin"], weight: ["400", "500", "600"], variable: "--ca-body", display: "swap" });
+const display = localFont({
+  src: [
+    { path: "../../../fonts/ibm-plex-serif/ibm-plex-serif-400-normal.woff2", weight: "400", style: "normal" },
+    { path: "../../../fonts/ibm-plex-serif/ibm-plex-serif-500-normal.woff2", weight: "500", style: "normal" },
+    { path: "../../../fonts/ibm-plex-serif/ibm-plex-serif-600-normal.woff2", weight: "600", style: "normal" },
+  ],
+  variable: "--ca-display",
+  display: "swap",
+});
+const body = localFont({
+  src: [
+    { path: "../../../fonts/ibm-plex-sans/ibm-plex-sans-400-600-normal.woff2", weight: "400 600", style: "normal" },
+  ],
+  variable: "--ca-body",
+  display: "swap",
+});
 import JsonLd from "@/components/JsonLd";
 import { webPageSchema, breadcrumbSchema, createPageMetadata } from "@/lib/seo";
 

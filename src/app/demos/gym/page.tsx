@@ -1,9 +1,24 @@
 import DemoShell from "@/components/DemoShell/DemoShell";
 import GymDemo from "./demo";
-import { Anton, Barlow } from "next/font/google";
+import localFont from "next/font/local";
 
-const display = Anton({ subsets: ["latin"], weight: "400", variable: "--gy-display", display: "swap" });
-const body = Barlow({ subsets: ["latin"], weight: ["400", "500", "600", "700"], variable: "--gy-body", display: "swap" });
+const display = localFont({
+  src: [
+    { path: "../../../fonts/anton/anton-400-normal.woff2", weight: "400", style: "normal" },
+  ],
+  variable: "--gy-display",
+  display: "swap",
+});
+const body = localFont({
+  src: [
+    { path: "../../../fonts/barlow/barlow-400-normal.woff2", weight: "400", style: "normal" },
+    { path: "../../../fonts/barlow/barlow-500-normal.woff2", weight: "500", style: "normal" },
+    { path: "../../../fonts/barlow/barlow-600-normal.woff2", weight: "600", style: "normal" },
+    { path: "../../../fonts/barlow/barlow-700-normal.woff2", weight: "700", style: "normal" },
+  ],
+  variable: "--gy-body",
+  display: "swap",
+});
 import JsonLd from "@/components/JsonLd";
 import { webPageSchema, breadcrumbSchema, createPageMetadata } from "@/lib/seo";
 

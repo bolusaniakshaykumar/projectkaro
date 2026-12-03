@@ -3,12 +3,24 @@ import DemoShell from "@/components/DemoShell/DemoShell";
 import DemoEnquiryForm from "@/components/DemoShell/DemoEnquiryForm";
 import { DEMO_PHONE_DISPLAY, DEMO_PHONE_LINK, demoWhatsAppLink } from "@/components/DemoShell/demo-constants";
 import JsonLd from "@/components/JsonLd";
-import { Fredoka, Nunito_Sans } from "next/font/google";
+import localFont from "next/font/local";
 import Image from "next/image";
 import styles from "./page.module.css";
 
-const display = Fredoka({ subsets: ["latin"], weight: ["500", "600", "700"], variable: "--sc-display", display: "swap" });
-const body = Nunito_Sans({ subsets: ["latin"], weight: ["400", "600", "700"], variable: "--sc-body", display: "swap" });
+const display = localFont({
+  src: [
+    { path: "../../../fonts/fredoka/fredoka-500-700-normal.woff2", weight: "500 700", style: "normal" },
+  ],
+  variable: "--sc-display",
+  display: "swap",
+});
+const body = localFont({
+  src: [
+    { path: "../../../fonts/nunito-sans/nunito-sans-400-700-normal.woff2", weight: "400 700", style: "normal" },
+  ],
+  variable: "--sc-body",
+  display: "swap",
+});
 
 const TITLE = "Greenfield High School (Sample) | ProjectKaro Demo";
 const DESC = "A sample school website concept by ProjectKaro: admissions, academics, a day at school, facilities, fees and an enquiry form for parents.";

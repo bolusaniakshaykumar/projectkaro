@@ -1,10 +1,22 @@
 import { createPageMetadata } from "@/lib/seo";
 import DemoShell from "@/components/DemoShell/DemoShell";
 import DemoClient from "./DemoClient";
-import { Rozha_One, Work_Sans } from "next/font/google";
+import localFont from "next/font/local";
 
-const display = Rozha_One({ subsets: ["latin"], weight: "400", variable: "--rs-display", display: "swap" });
-const body = Work_Sans({ subsets: ["latin"], weight: ["400", "500", "600", "700"], variable: "--rs-body", display: "swap" });
+const display = localFont({
+  src: [
+    { path: "../../../fonts/rozha-one/rozha-one-400-normal.woff2", weight: "400", style: "normal" },
+  ],
+  variable: "--rs-display",
+  display: "swap",
+});
+const body = localFont({
+  src: [
+    { path: "../../../fonts/work-sans/work-sans-400-700-normal.woff2", weight: "400 700", style: "normal" },
+  ],
+  variable: "--rs-body",
+  display: "swap",
+});
 import JsonLd from "@/components/JsonLd";
 import { webPageSchema, breadcrumbSchema } from "@/lib/seo";
 

@@ -233,3 +233,7 @@
 @media (max-width: 640px) {
   .dim text, .callout text { font-size: 19px; }
 }
+
+/* SEO H1 kept word-for-word; shown as the small line above the display headline */
+.heroH1 { font-family: var(--font-sans); font-stretch: var(--stretch-label); font-size: var(--text-sm); font-weight: 600; line-height: 1.4; letter-spacing: 0; margin: 0 0 1.25rem; }
+.heroTitle { font-family: var(--font-display); font-stretch: var(--stretch-display); font-weight: 700; color: var(--ink); text-wrap: balance; }

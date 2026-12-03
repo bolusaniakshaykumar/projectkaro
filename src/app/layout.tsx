@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Archivo } from "next/font/google";
+import localFont from "next/font/local";
 import Header from "@/components/Header/Header";
 import Footer from "@/components/Footer/Footer";
 import FloatingCTA from "@/components/FloatingCTA/FloatingCTA";
@@ -10,9 +10,11 @@ import { organizationSchema, websiteSchema } from "@/lib/seo";
 import "./globals.css";
 
 /* One variable family; display, body and annotation cuts come from its width axis. */
-const archivo = Archivo({
-  subsets: ["latin"],
-  axes: ["wdth"],
+const archivo = localFont({
+  src: [
+    { path: "../fonts/archivo/archivo-100-900-normal.woff2", weight: "100 900", style: "normal" },
+  ],
+  declarations: [{ prop: "font-stretch", value: "62% 125%" }],
   variable: "--font-archivo",
   display: "swap",
 });

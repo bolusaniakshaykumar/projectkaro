@@ -7,11 +7,31 @@ import {
 } from "@/components/DemoShell/demo-constants";
 import QuoteRequestForm from "./QuoteForm";
 import styles from "./page.module.css";
-import { Barlow_Condensed, IBM_Plex_Mono, IBM_Plex_Sans } from "next/font/google";
+import localFont from "next/font/local";
 
-const display = Barlow_Condensed({ subsets: ["latin"], weight: ["600", "700"], variable: "--mf-display", display: "swap" });
-const mono = IBM_Plex_Mono({ subsets: ["latin"], weight: ["400", "500"], variable: "--mf-mono", display: "swap" });
-const body = IBM_Plex_Sans({ subsets: ["latin"], weight: ["400", "500", "600"], variable: "--mf-body", display: "swap" });
+const display = localFont({
+  src: [
+    { path: "../../../fonts/barlow-condensed/barlow-condensed-600-normal.woff2", weight: "600", style: "normal" },
+    { path: "../../../fonts/barlow-condensed/barlow-condensed-700-normal.woff2", weight: "700", style: "normal" },
+  ],
+  variable: "--mf-display",
+  display: "swap",
+});
+const mono = localFont({
+  src: [
+    { path: "../../../fonts/ibm-plex-mono/ibm-plex-mono-400-normal.woff2", weight: "400", style: "normal" },
+    { path: "../../../fonts/ibm-plex-mono/ibm-plex-mono-500-normal.woff2", weight: "500", style: "normal" },
+  ],
+  variable: "--mf-mono",
+  display: "swap",
+});
+const body = localFont({
+  src: [
+    { path: "../../../fonts/ibm-plex-sans/ibm-plex-sans-400-600-normal.woff2", weight: "400 600", style: "normal" },
+  ],
+  variable: "--mf-body",
+  display: "swap",
+});
 import JsonLd from "@/components/JsonLd";
 import { webPageSchema, breadcrumbSchema } from "@/lib/seo";
 

@@ -1,10 +1,22 @@
 import { createPageMetadata } from "@/lib/seo";
 import DemoShell from "@/components/DemoShell/DemoShell";
 import DemoClient from "./DemoClient";
-import { DM_Serif_Display, Outfit } from "next/font/google";
+import localFont from "next/font/local";
 
-const display = DM_Serif_Display({ subsets: ["latin"], weight: "400", variable: "--re-display", display: "swap" });
-const body = Outfit({ subsets: ["latin"], weight: ["400", "500", "600"], variable: "--re-body", display: "swap" });
+const display = localFont({
+  src: [
+    { path: "../../../fonts/dm-serif-display/dm-serif-display-400-normal.woff2", weight: "400", style: "normal" },
+  ],
+  variable: "--re-display",
+  display: "swap",
+});
+const body = localFont({
+  src: [
+    { path: "../../../fonts/outfit/outfit-400-600-normal.woff2", weight: "400 600", style: "normal" },
+  ],
+  variable: "--re-body",
+  display: "swap",
+});
 import JsonLd from "@/components/JsonLd";
 import { webPageSchema, breadcrumbSchema } from "@/lib/seo";
 

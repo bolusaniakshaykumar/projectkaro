@@ -3,11 +3,23 @@ import DemoShell from "@/components/DemoShell/DemoShell";
 import DemoEnquiryForm from "@/components/DemoShell/DemoEnquiryForm";
 import { DEMO_PHONE_DISPLAY, DEMO_PHONE_LINK, demoWhatsAppLink } from "@/components/DemoShell/demo-constants";
 import JsonLd from "@/components/JsonLd";
-import { Italiana, Manrope } from "next/font/google";
+import localFont from "next/font/local";
 import styles from "./page.module.css";
 
-const display = Italiana({ subsets: ["latin"], weight: "400", variable: "--id-display", display: "swap" });
-const body = Manrope({ subsets: ["latin"], weight: ["400", "500", "600", "700"], variable: "--id-body", display: "swap" });
+const display = localFont({
+  src: [
+    { path: "../../../fonts/italiana/italiana-400-normal.woff2", weight: "400", style: "normal" },
+  ],
+  variable: "--id-display",
+  display: "swap",
+});
+const body = localFont({
+  src: [
+    { path: "../../../fonts/manrope/manrope-400-700-normal.woff2", weight: "400 700", style: "normal" },
+  ],
+  variable: "--id-body",
+  display: "swap",
+});
 
 const TITLE = "Atelier Nila Interiors (Sample) | ProjectKaro Demo";
 const DESC = "A sample interior design studio website concept by ProjectKaro: projects, material boards, process, packages and a consultation form.";

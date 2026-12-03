@@ -127,10 +127,12 @@ export default function HomePage() {
         <div className="container">
           <div className={styles.heroGrid}>
             <div className={styles.heroCopy}>
-              <p className={`annot ${styles.heroPlace}`}>Web design studio in Hyderabad, India</p>
-              <h1 id="hero-heading" className={styles.heroTitle}>
+              <h1 id="hero-heading" className={`annot ${styles.heroPlace} ${styles.heroH1}`}>
                 Website design company in Hyderabad that wins customers.
               </h1>
+              <p className={styles.heroTitle}>
+                Be the business your customers find first.
+              </p>
               <p id="hero-summary" className={styles.heroValue}>
                 ProjectKaro designs and builds websites, apps, and AI solutions for businesses, and delivers
                 academic projects for students. Scoped and priced in writing before work starts, delivered on time.

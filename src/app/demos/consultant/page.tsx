@@ -7,10 +7,23 @@ import {
 } from "@/components/DemoShell/demo-constants";
 import ConsultantContactForm from "./ContactForm";
 import styles from "./page.module.css";
-import { Instrument_Serif, Inter_Tight } from "next/font/google";
+import localFont from "next/font/local";
 
-const display = Instrument_Serif({ subsets: ["latin"], weight: "400", style: ["normal", "italic"], variable: "--cs-display", display: "swap" });
-const body = Inter_Tight({ subsets: ["latin"], weight: ["400", "500", "600"], variable: "--cs-body", display: "swap" });
+const display = localFont({
+  src: [
+    { path: "../../../fonts/instrument-serif/instrument-serif-400-italic.woff2", weight: "400", style: "italic" },
+    { path: "../../../fonts/instrument-serif/instrument-serif-400-normal.woff2", weight: "400", style: "normal" },
+  ],
+  variable: "--cs-display",
+  display: "swap",
+});
+const body = localFont({
+  src: [
+    { path: "../../../fonts/inter-tight/inter-tight-400-600-normal.woff2", weight: "400 600", style: "normal" },
+  ],
+  variable: "--cs-body",
+  display: "swap",
+});
 import JsonLd from "@/components/JsonLd";
 import { webPageSchema, breadcrumbSchema } from "@/lib/seo";
 
