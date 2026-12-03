@@ -53,17 +53,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { path: "/how-it-works", priority: 0.85, changeFrequency: "monthly" as const },
     { path: "/about", priority: 0.8, changeFrequency: "monthly" as const },
     { path: "/start-a-project", priority: 0.95, changeFrequency: "monthly" as const },
+    // Individual /demos/* samples are noindex, so they stay out of the sitemap.
     { path: "/demos", priority: 0.7, changeFrequency: "monthly" as const },
-    { path: "/demos/dental-clinic", priority: 0.6, changeFrequency: "monthly" as const },
-    { path: "/demos/dermatologist", priority: 0.6, changeFrequency: "monthly" as const },
-    { path: "/demos/restaurant", priority: 0.6, changeFrequency: "monthly" as const },
-    { path: "/demos/salon", priority: 0.6, changeFrequency: "monthly" as const },
-    { path: "/demos/real-estate-agent", priority: 0.6, changeFrequency: "monthly" as const },
-    { path: "/demos/ca-firm", priority: 0.6, changeFrequency: "monthly" as const },
-    { path: "/demos/coaching-centre", priority: 0.6, changeFrequency: "monthly" as const },
-    { path: "/demos/gym", priority: 0.6, changeFrequency: "monthly" as const },
-    { path: "/demos/consultant", priority: 0.6, changeFrequency: "monthly" as const },
-    { path: "/demos/manufacturer", priority: 0.6, changeFrequency: "monthly" as const },
     { path: "/privacy-policy", priority: 0.3, changeFrequency: "yearly" as const },
     { path: "/terms-and-conditions", priority: 0.3, changeFrequency: "yearly" as const },
   ];

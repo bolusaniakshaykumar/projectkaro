@@ -78,6 +78,12 @@ const nextConfig = {
         permanent: false,
       },
       {
+        // Crawlers guess this Next.js metadata URL; point it at the real social image.
+        source: "/opengraph-image",
+        destination: "/og-image.png",
+        permanent: true,
+      },
+      {
         source: "/contact",
         destination: "/start-a-project",
         permanent: true,
