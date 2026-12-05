@@ -81,6 +81,17 @@ export default async function ResourcePage(props: { params: Promise<{ slug: stri
                     <h3>{it.title}</h3>
                     <p>{it.text}</p>
                     {it.copy?.map((c) => <CopyLine key={c.value} label={c.label} value={c.value} />)}
+                    {it.link ? (
+                      <p>
+                        <a
+                          href={it.link.href}
+                          target={it.link.href.startsWith("http") ? "_blank" : undefined}
+                          rel={it.link.sponsored ? "sponsored nofollow noopener" : "noopener"}
+                        >
+                          {it.link.label}
+                        </a>
+                      </p>
+                    ) : null}
                   </div>
                 ) : (
                   <ul key={i}>

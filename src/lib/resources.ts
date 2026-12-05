@@ -9,6 +9,8 @@ export interface ResourceItem {
   text: string;
   /** Exact commands, settings or links shown with a Copy button. */
   copy?: { label?: string; value: string }[];
+  /** Optional outbound link. sponsored: true marks a referral link (rel="sponsored"). */
+  link?: { label: string; href: string; sponsored?: boolean };
 }
 
 export interface ResourceSection {
@@ -624,6 +626,15 @@ export const RESOURCES: Resource[] = [
           { title: "Trap 1: it falls asleep", text: "If nobody opens your site for 15 minutes, a free service spins down. The next visitor waits while it wakes up, which can take up to about a minute. Fix: open your link two minutes before your viva, not in front of the examiner." },
           { title: "Trap 2: SQLite and saved files get wiped", text: "A free service's disk is temporary. Anything saved to a local file or a SQLite database is lost when the service sleeps, restarts or redeploys. Fix: store data in a real hosted database instead of a local file." },
           { title: "Trap 3: free Postgres expires after 30 days", text: "Render's free Postgres database expires 30 days after you create it. Fix: create it close to your review date, or use a hosted database with a free plan that does not expire, such as MongoDB Atlas or Neon. Check their current free limits before you choose." },
+        ],
+      },
+      {
+        heading: "Optional: your own domain",
+        intro: "A free github.io, vercel.app or onrender.com link is fine for a review. A domain like yourname.com looks better on a resume and stays yours after college.",
+        items: [
+          { title: "Free first", text: "The GitHub Student Developer Pack includes a free .me domain for one year. Our guide shows how to claim it.", link: { label: "How to get the Student Developer Pack", href: "/resources/github-student-developer-pack" } },
+          { title: "Or buy one", text: "We use Hostinger for domains. This is our referral link: we may get a small credit if you buy through it, at no extra cost to you. Compare prices before you buy.", link: { label: "Get a domain on Hostinger", href: "https://www.hostinger.com/in?REFERRALCODE=X1YAKSHAYK8Y", sponsored: true } },
+          { title: "Connect it", text: "On GitHub Pages: Settings, Pages, Custom domain. On Vercel: Project Settings, Domains. On Render: your service's Settings, Custom Domains. Each one shows the DNS records to add at your domain provider. Changes can take a few hours to work." },
         ],
       },
       {
