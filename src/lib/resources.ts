@@ -566,6 +566,78 @@ export const RESOURCES: Resource[] = [
     datePublished: "2026-12-05",
     dateLabel: "December 5, 2026",
   },
+  {
+    slug: "host-your-project-free",
+    keyword: "HOST",
+    audience: "Students",
+    title: "Host your college project free: GitHub Pages, Vercel and Render",
+    description:
+      "Which free platform fits your project, the exact clicks for GitHub Pages, Vercel and Render, the Render free-tier traps and how to avoid them.",
+    intro:
+      "Examiners often can't open a zip file, or don't have your setup to run it. A live link opens on any phone in one tap. Here is how to put your project online for free, step by step, and the small print that catches students on review day.",
+    sections: [
+      {
+        heading: "First, pick the right platform",
+        intro: "Look at what your project is made of. That decides where it goes.",
+        items: [
+          { title: "Only HTML, CSS and JavaScript", text: "Use GitHub Pages. It serves files only, so it can't run Python, PHP, Node or a database." },
+          { title: "React, Vite or Next.js", text: "Use Vercel. It builds the project for you and gives you a vercel.app link." },
+          { title: "A backend with a database (Node, Express, Python, Flask, Django)", text: "Use Render. It has a free tier for web services, but read the three traps below before your review." },
+        ],
+      },
+      {
+        heading: "GitHub Pages (static sites)",
+        intro: "Your code must already be in a public GitHub repository, with index.html in the top folder.",
+        items: [
+          { title: "1. Open your repository and click Settings", text: "Settings is in the bar at the top of the repository." },
+          { title: "2. Click Pages in the left menu", text: "It is under Code and automation." },
+          { title: "3. Choose the branch and click Save", text: "Under Build and deployment, keep Source as Deploy from a branch. Under Branch, select main and the / (root) folder, then click Save." },
+          { title: "4. Wait about a minute", text: "Refresh the page. Your link appears at the top: username.github.io/repository-name." },
+          { title: "Page shows 404?", text: "Check that the file is named index.html (lowercase) and sits in the top folder, not inside another folder. File names on GitHub Pages are case-sensitive, so Logo.PNG and logo.png are different files." },
+        ],
+      },
+      {
+        heading: "Vercel (React and Next.js)",
+        items: [
+          { title: "1. Sign in to vercel.com with GitHub", text: "Signing in with GitHub lets Vercel see your repositories." },
+          { title: "2. Add New, then Project", text: "Pick your repository from the list, or paste the GitHub repository link." },
+          { title: "3. Click Deploy", text: "Vercel detects React, Vite or Next.js by itself. Leave the defaults unless your project lives in a sub-folder; then set Root Directory to that folder." },
+          { title: "4. Copy your link", text: "In under a minute you get project-name.vercel.app. Every new push to GitHub updates it automatically." },
+          { title: "Using API keys?", text: "Never push your .env file. Add each key in Project Settings, Environment Variables, then redeploy." },
+        ],
+      },
+      {
+        heading: "Render (backend and database)",
+        items: [
+          { title: "1. New, then Web Service", text: "Connect GitHub, or paste the link of a public repository." },
+          { title: "2. Set the build command", text: "Node: npm install. Python: pip install -r requirements.txt." },
+          { title: "3. Set the start command", text: "Node: npm start (or node server.js). Flask: gunicorn app:app. Django: gunicorn yourproject.wsgi. Add gunicorn to requirements.txt for Python." },
+          { title: "4. Choose the Free instance type, then Deploy Web Service", text: "Make sure Free is selected, not a paid plan. Watch the logs; when they say your service is live, the onrender.com link at the top works." },
+          { title: "Deploy fails with a port error?", text: "Render tells your app which port to use through the PORT environment variable. In Node use process.env.PORT; in Flask or Django, gunicorn handles it." },
+        ],
+      },
+      {
+        heading: "The three Render free-tier traps",
+        items: [
+          { title: "Trap 1: it falls asleep", text: "If nobody opens your site for 15 minutes, a free service spins down. The next visitor waits while it wakes up, which can take up to about a minute. Fix: open your link two minutes before your viva, not in front of the examiner." },
+          { title: "Trap 2: SQLite and saved files get wiped", text: "A free service's disk is temporary. Anything saved to a local file or a SQLite database is lost when the service sleeps, restarts or redeploys. Fix: store data in a real hosted database instead of a local file." },
+          { title: "Trap 3: free Postgres expires after 30 days", text: "Render's free Postgres database expires 30 days after you create it. Fix: create it close to your review date, or use a hosted database with a free plan that does not expire, such as MongoDB Atlas or Neon. Check their current free limits before you choose." },
+        ],
+      },
+      {
+        heading: "Use your link everywhere",
+        items: [
+          { text: "Put the live link on page one of your project report, next to the title." },
+          { text: "Add it to your resume and your GitHub repository's About box." },
+          { text: "Keep a QR code of the link on your presentation's first slide, so the panel can open it on their phones." },
+        ],
+      },
+    ],
+    closing:
+      "Facts checked against the official GitHub Pages, Vercel and Render documentation on 5 December 2026. Free plans change, so confirm the limits on each platform before your review.",
+    datePublished: "2026-12-05",
+    dateLabel: "December 5, 2026",
+  },
 ];
 
 export function getResource(slug: string): Resource | undefined {

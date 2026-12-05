@@ -44,6 +44,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { path: "/resources/choosing-an-ieee-base-paper", priority: 0.6, changeFrequency: "monthly" as const },
     { path: "/resources/esp32-iot-project-parts-lists", priority: 0.6, changeFrequency: "monthly" as const },
     { path: "/resources/github-student-developer-pack", priority: 0.6, changeFrequency: "monthly" as const },
+    { path: "/resources/host-your-project-free", priority: 0.6, changeFrequency: "monthly" as const },
     { path: "/blogs/website-cost-hyderabad-2026", priority: 0.7, changeFrequency: "monthly" as const },
     { path: "/blogs/website-vs-instagram-hyderabad", priority: 0.7, changeFrequency: "monthly" as const },
     { path: "/blogs/dental-clinic-website-checklist", priority: 0.7, changeFrequency: "monthly" as const },
