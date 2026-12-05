@@ -258,6 +258,314 @@ export const RESOURCES: Resource[] = [
     datePublished: "2026-11-27",
     dateLabel: "November 27, 2026",
   },
+  {
+    slug: "website-5-second-test",
+    keyword: "TEST",
+    audience: "Business owners",
+    title: "The 5-second website test: 6 checks for your shop's site",
+    description:
+      "Open your website on a phone and ask a stranger six questions. If it fails two or more, customers are pressing back.",
+    intro:
+      "Open your site on a phone, not a laptop, and hand it to someone who does not know your business. Give them five seconds, then ask these six questions.",
+    sections: [
+      {
+        heading: "The 6 checks",
+        items: [
+          { title: "1. What do you sell?", text: "The first screen should say it in plain words, not \"Welcome to our website\"." },
+          { title: "2. Where are you?", text: "Put the area name in the headline, with a map or directions link." },
+          { title: "3. How do I contact you?", text: "A Call or WhatsApp button that stays on screen while the visitor scrolls." },
+          { title: "4. Can I see the prices?", text: "Prices or a price range visible without searching, even if it is only \"starting from\"." },
+          { title: "5. Is it fast?", text: "It should open in under 3 seconds on mobile data. Test it on your own phone away from Wi-Fi." },
+          { title: "6. Is there proof?", text: "Real photos of your shop and your work, plus Google reviews, not stock images." },
+        ],
+      },
+    ],
+    closing:
+      "If your site fails two or more, visitors are pressing back before they see anything. Fix the first failed check first.",
+    datePublished: "2026-12-05",
+    dateLabel: "December 5, 2026",
+  },
+  {
+    slug: "whatsapp-business-5-features",
+    keyword: "WHATSAPP",
+    audience: "Business owners",
+    title: "WhatsApp Business: 5 features to set up this week",
+    description:
+      "Greeting message, away message, quick replies, catalog and labels: where each one is in the WhatsApp Business app and what to put in it.",
+    intro:
+      "These five features are all inside the free WhatsApp Business app. Open Settings, then Business tools, and set them up in this order. Menu names can change with app updates, so look for the closest match on your screen.",
+    sections: [
+      {
+        heading: "The 5 features",
+        items: [
+          { title: "1. Greeting message", text: "Business tools, Greeting message, switch on. Add your menu or services and your timings." },
+          { title: "2. Away message", text: "Business tools, Away message, choose \"Outside of business hours\". Tell people when you are back and how to order." },
+          { title: "3. Quick replies", text: "Business tools, Quick replies. Add shortcuts such as /price, /location and /timings. Type / in any chat to send one." },
+          { title: "4. Catalog", text: "Business tools, Catalog. Add each product with a photo, a price and a short description." },
+          { title: "5. Labels", text: "Long-press any chat, choose Label, and use tags such as New order, Paid and Pending. Filter by label every evening." },
+        ],
+      },
+      {
+        heading: "Bonus: your click-to-chat link",
+        items: [
+          { text: "Your link is wa.me/91 followed by your 10-digit number. Put it on your website, your bills and your Instagram bio." },
+        ],
+      },
+    ],
+    closing:
+      "Set up one feature a day and you are done by Friday. The greeting and quick replies save the most time.",
+    datePublished: "2026-12-05",
+    dateLabel: "December 5, 2026",
+  },
+  {
+    slug: "website-checklist-for-shops",
+    keyword: "WEBSITE",
+    audience: "Business owners",
+    title: "7 things your shop's website must have",
+    description:
+      "A 7-point checklist for a local business website, from the 3-second phone load to the enquiry form that lands in your WhatsApp.",
+    intro:
+      "A website for a local shop does not need to be fancy. It needs these seven things. Count how many your site has today.",
+    sections: [
+      {
+        heading: "The 7 things",
+        items: [
+          { title: "1. Opens in 3 seconds on a phone", text: "Most customers will visit from mobile data. Slow sites lose the visit." },
+          { title: "2. Says what you do and where, at the top", text: "One line: what you sell and in which area." },
+          { title: "3. One-tap Call or WhatsApp", text: "A button, not a number to copy." },
+          { title: "4. Google Maps location and timings", text: "So a new customer can find you and knows when you are open." },
+          { title: "5. Real photos", text: "Your shop, your products, your work. Not stock pictures." },
+          { title: "6. Reviews", text: "Show a few real Google reviews so new customers can trust you." },
+          { title: "7. An enquiry form that goes to your WhatsApp", text: "Late-night enquiries then reach you without anyone having to check an email." },
+        ],
+      },
+      {
+        heading: "See what this looks like",
+        intro: "Three sample sites we built for local businesses:",
+        items: [
+          { title: "Restaurant", text: "projectkaro.com/demos/restaurant" },
+          { title: "Salon", text: "projectkaro.com/demos/salon" },
+          { title: "Clinic", text: "projectkaro.com/demos/dental-clinic" },
+        ],
+      },
+    ],
+    closing:
+      "Count your ticks. Fewer than five means customers are likely choosing a competitor whose site answers these questions faster.",
+    datePublished: "2026-12-05",
+    dateLabel: "December 5, 2026",
+  },
+  {
+    slug: "review-prep-ai-prompt-pack",
+    keyword: "REVIEW",
+    audience: "Students",
+    title: "Finish your project review prep in 30 minutes: 3 AI prompts",
+    description:
+      "Three prompts: an abstract outline, an architecture diagram in Mermaid, and a mock viva. Each one helps you understand your project instead of copying.",
+    intro:
+      "Replace the [brackets] with your own project details. Use the AI to get a draft or to practise, then rewrite it in your own words. Your guide can tell when it is copied.",
+    sections: [
+      {
+        heading: "1. Abstract outline (about 10 minutes)",
+        items: [
+          { text: "My final-year project is [title]. It uses [tech]. Give me a 5-heading OUTLINE for my abstract: problem, existing system, proposed system, tools, expected result. One line per heading. Do not write the abstract for me. Ask me 3 questions if anything about my project is unclear." },
+          { text: "Then write each heading in your own words." },
+        ],
+      },
+      {
+        heading: "2. Architecture diagram (about 2 minutes)",
+        items: [
+          { text: "Give the architecture of my project [title] as Mermaid flowchart code. Show every module from input to output, plus the database. Use short labels." },
+          { text: "Paste the code at mermaid.live and export it as a PNG for your PPT. Make sure you can explain every arrow." },
+        ],
+      },
+      {
+        heading: "3. Mock viva (about 18 minutes)",
+        items: [
+          { text: "Act as my external examiner for my final-year project [title], built with [tech]. Ask me 10 questions about my code and design, one at a time. Wait for my answer. After each answer, tell me what was missing. Start easy and get harder." },
+          { text: "Answer out loud, not by typing. Every question you get stuck on goes on tonight's study list." },
+        ],
+      },
+    ],
+    closing:
+      "The goal is to understand your own project. If you can explain every block and every line, the review is easy.",
+    datePublished: "2026-12-05",
+    dateLabel: "December 5, 2026",
+  },
+  {
+    slug: "project-report-chapters-template",
+    keyword: "REPORT",
+    audience: "Students",
+    title: "Project report: the 8 chapters and how long each should be",
+    description:
+      "A chapter-by-chapter template for a final year project report, with approximate page counts and what goes in each chapter.",
+    intro:
+      "Page counts below are a guide. Check your college's format first, then use this order.",
+    sections: [
+      {
+        heading: "The 8 chapters",
+        items: [
+          { title: "1. Abstract (half a page)", text: "Problem, method, result, impact. 150 to 250 words." },
+          { title: "2. Introduction (3 to 4 pages)", text: "Background, problem statement, objectives, scope." },
+          { title: "3. Literature survey (5 to 7 pages)", text: "8 to 12 papers, a comparison table, and the gap your project fills." },
+          { title: "4. System design (5 to 8 pages)", text: "Architecture diagram, module list, data flow or UML, and why this design." },
+          { title: "5. Implementation (8 to 12 pages)", text: "Tools and versions, each module with its key code, and the setup steps." },
+          { title: "6. Results (5 to 8 pages)", text: "Screenshots, results tables, one baseline comparison, and what the numbers mean." },
+          { title: "7. Conclusion and future scope (1 to 2 pages)", text: "What worked, two honest limitations, and next steps." },
+          { title: "8. References", text: "One style (IEEE is common), numbered in the order you cite them." },
+        ],
+      },
+      {
+        heading: "Before you submit",
+        items: [
+          { text: "Add page numbers, a list of figures and tables, and make sure every figure is referred to in the text." },
+        ],
+      },
+    ],
+    closing:
+      "Write the abstract last, even though it comes first. It is easiest once the results chapter is done.",
+    datePublished: "2026-12-05",
+    dateLabel: "December 5, 2026",
+  },
+  {
+    slug: "abstract-fill-in-template",
+    keyword: "ABSTRACT",
+    audience: "Students",
+    title: "Write your abstract in 4 lines: a fill-in-the-blanks template",
+    description:
+      "A four-sentence abstract template (problem, method, result, impact) with the rules examiners expect.",
+    intro:
+      "A good abstract is four sentences. Fill in the blanks with your own project details.",
+    sections: [
+      {
+        heading: "The 4 lines",
+        items: [
+          { title: "1. Problem", text: "[Who] face [problem] because [cause], which leads to [cost or risk]." },
+          { title: "2. Method", text: "This project builds [what] using [algorithm or stack] on [data or hardware]." },
+          { title: "3. Result", text: "It achieves [one number: accuracy, time or cost] on [test set or trial]." },
+          { title: "4. Impact", text: "This helps [who] to [benefit]. Future work includes [next step]." },
+        ],
+      },
+      {
+        heading: "Rules",
+        items: [
+          { text: "Keep it between 150 and 250 words." },
+          { text: "No citations in the abstract." },
+          { text: "Expand every abbreviation the first time." },
+          { text: "Use only numbers you can show in your results chapter." },
+        ],
+      },
+    ],
+    closing:
+      "Write it after your results are ready, then read it aloud once. If it sounds like a different project, fix the abstract, not the project.",
+    datePublished: "2026-12-05",
+    dateLabel: "December 5, 2026",
+  },
+  {
+    slug: "choosing-an-ieee-base-paper",
+    keyword: "IEEE",
+    audience: "Students",
+    title: "Choosing an IEEE base paper: 8 checks before you commit",
+    description:
+      "Eight quick checks (dataset, code, compute, metrics, baseline, date, explainability, scope) to decide whether a base paper is a safe pick.",
+    intro:
+      "Many students lock a base paper and discover in week three that they cannot reproduce it. Run these eight checks first.",
+    sections: [
+      {
+        heading: "The 8 checks",
+        items: [
+          { title: "1. Dataset", text: "Is the dataset public and downloadable today?" },
+          { title: "2. Code", text: "Is there reference code, or clear pseudo-code and hyperparameters?" },
+          { title: "3. Compute", text: "Can your laptop or free Colab run it?" },
+          { title: "4. Metrics", text: "Are the metrics clear enough to compare your numbers with theirs?" },
+          { title: "5. Baseline", text: "Is there a simple baseline you can implement for a comparison table?" },
+          { title: "6. Date", text: "Was it published in the last 3 to 4 years?" },
+          { title: "7. Explainable", text: "Can you explain the core idea in two minutes without the paper?" },
+          { title: "8. Scope", text: "Does the scope fit the weeks you actually have?" },
+        ],
+      },
+    ],
+    closing:
+      "Three or more \"no\" answers? Pick another paper. A smaller paper you fully understand beats a famous one you cannot reproduce.",
+    datePublished: "2026-12-05",
+    dateLabel: "December 5, 2026",
+  },
+  {
+    slug: "esp32-iot-project-parts-lists",
+    keyword: "SENSOR",
+    audience: "Students",
+    title: "3 ESP32 IoT projects: parts lists and block diagrams",
+    description:
+      "Parts and block diagrams for a smart irrigation system, a fall detector and a gas leak guard, all on ESP32.",
+    intro:
+      "Three beginner-friendly IoT projects. Each has a parts list and a one-line block diagram. Always check part ratings against your own datasheets.",
+    sections: [
+      {
+        heading: "1. Smart irrigation",
+        items: [
+          { title: "Parts", text: "ESP32 DevKit, capacitive soil moisture sensor, 1-channel 5V relay module, mini submersible pump (3 to 6V) with silicone tube, small water tank, separate 5V supply for the pump, breadboard and jumper wires." },
+          { title: "Block diagram", text: "Soil sensor to ESP32 (moisture below your threshold?) to relay to pump ON. ESP32 over Wi-Fi to a phone alert (Telegram bot or Blynk)." },
+        ],
+      },
+      {
+        heading: "2. Fall detector (wrist band)",
+        items: [
+          { title: "Parts", text: "ESP32 (or a small ESP32-C3 board), MPU6050 accelerometer and gyro, buzzer, push button to cancel a false alarm, 3.7V Li-ion battery with TP4056 charger, NEO-6M GPS module (or SIM800L GSM if there is no Wi-Fi)." },
+          { title: "Block diagram", text: "MPU6050 to ESP32 (sudden spike, then no movement?) to buzzer with a 10-second cancel window. If not cancelled, Wi-Fi or GSM sends a message to family with the GPS location." },
+        ],
+      },
+      {
+        heading: "3. Gas leak guard",
+        items: [
+          { title: "Parts", text: "ESP32, MQ-6 (LPG) or MQ-2 gas sensor, buzzer and red LED, 2-channel relay module (exhaust fan and valve), SG90 servo to turn a valve knob for the demo (or a 12V gas solenoid valve), 12V adapter for the fan and valve." },
+          { title: "Block diagram", text: "MQ sensor to ESP32 (gas above threshold?) to buzzer ON, fan ON and valve shut. ESP32 over Wi-Fi or GSM sends a call or message for help." },
+          { title: "Safety", text: "For the demo, test with the gas from an unlit lighter near the sensor. Never test with a real cylinder." },
+        ],
+      },
+    ],
+    closing:
+      "Viva tip: be ready to say why you chose each sensor, what threshold you used, and what happens if Wi-Fi drops.",
+    datePublished: "2026-12-05",
+    dateLabel: "December 5, 2026",
+  },
+  {
+    slug: "github-student-developer-pack",
+    keyword: "PACK",
+    audience: "Students",
+    title: "How to get the GitHub Student Developer Pack",
+    description:
+      "Step-by-step: create a GitHub account, apply for student benefits, and claim free tools such as a .me domain, Copilot Student and JetBrains.",
+    intro:
+      "The pack gives verified students free access to developer tools. Offers change, so confirm each one on the official page before you plan around it.",
+    sections: [
+      {
+        heading: "How to apply",
+        items: [
+          { title: "1. Make a GitHub account", text: "Use your college email if you have one." },
+          { title: "2. Open the benefits page", text: "github.com/settings/education/benefits" },
+          { title: "3. Choose Student", text: "Add your school and upload your college ID or a proof of enrolment." },
+          { title: "4. Wait for approval", text: "Then open education.github.com/pack and claim the offers." },
+        ],
+      },
+      {
+        heading: "Good ones to start with",
+        items: [
+          { title: "Namecheap", text: "A .me domain for one year. Use it for a portfolio at yourname.me." },
+          { title: "GitHub Copilot Student", text: "Available to verified students." },
+          { title: "JetBrains", text: "IntelliJ, PyCharm and other IDEs, renewed every year while you are a student." },
+        ],
+      },
+      {
+        heading: "Free portfolio idea",
+        items: [
+          { text: "Point the free .me domain at a GitHub Pages site and you have a portfolio recruiters can open from your resume." },
+        ],
+      },
+    ],
+    closing:
+      "Facts checked on education.github.com on 17 November 2026. The benefits can change, so read each offer on the pack page.",
+    datePublished: "2026-12-05",
+    dateLabel: "December 5, 2026",
+  },
 ];
 
 export function getResource(slug: string): Resource | undefined {

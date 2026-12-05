@@ -30,7 +30,7 @@ export default function ResourcesPage() {
         ]}
       />
       <main>
-        <BlogArticle title={TITLE} date="Updated November 27, 2026" dateTime="2026-11-27" section={SECTION}>
+        <BlogArticle title={TITLE} date="Updated December 5, 2026" dateTime="2026-12-05" section={SECTION}>
           <p>
             The lists we share on Instagram, in full and free. No sign-up needed.
           </p>
