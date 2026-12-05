@@ -7,6 +7,8 @@
 export interface ResourceItem {
   title?: string;
   text: string;
+  /** Exact commands, settings or links shown with a Copy button. */
+  copy?: { label?: string; value: string }[];
 }
 
 export interface ResourceSection {
@@ -599,7 +601,7 @@ export const RESOURCES: Resource[] = [
       {
         heading: "Vercel (React and Next.js)",
         items: [
-          { title: "1. Sign in to vercel.com with GitHub", text: "Signing in with GitHub lets Vercel see your repositories." },
+          { title: "1. Sign in to vercel.com with GitHub", text: "Signing in with GitHub lets Vercel see your repositories.", copy: [{ value: "https://vercel.com/new" }] },
           { title: "2. Add New, then Project", text: "Pick your repository from the list, or paste the GitHub repository link." },
           { title: "3. Click Deploy", text: "Vercel detects React, Vite or Next.js by itself. Leave the defaults unless your project lives in a sub-folder; then set Root Directory to that folder." },
           { title: "4. Copy your link", text: "In under a minute you get project-name.vercel.app. Every new push to GitHub updates it automatically." },
@@ -609,11 +611,11 @@ export const RESOURCES: Resource[] = [
       {
         heading: "Render (backend and database)",
         items: [
-          { title: "1. New, then Web Service", text: "Connect GitHub, or paste the link of a public repository." },
-          { title: "2. Set the build command", text: "Node: npm install. Python: pip install -r requirements.txt." },
-          { title: "3. Set the start command", text: "Node: npm start (or node server.js). Flask: gunicorn app:app. Django: gunicorn yourproject.wsgi. Add gunicorn to requirements.txt for Python." },
+          { title: "1. New, then Web Service", text: "Connect GitHub, or paste the link of a public repository.", copy: [{ value: "https://dashboard.render.com/web/new" }] },
+          { title: "2. Set the build command", text: "Use the one that matches your project.", copy: [{ label: "Node", value: "npm install" }, { label: "Python", value: "pip install -r requirements.txt" }] },
+          { title: "3. Set the start command", text: "Use the one that matches your project. For Python, add gunicorn to requirements.txt first. In the Django command, replace yourproject with your project folder name.", copy: [{ label: "Node", value: "npm start" }, { label: "Flask", value: "gunicorn app:app" }, { label: "Django", value: "gunicorn yourproject.wsgi" }] },
           { title: "4. Choose the Free instance type, then Deploy Web Service", text: "Make sure Free is selected, not a paid plan. Watch the logs; when they say your service is live, the onrender.com link at the top works." },
-          { title: "Deploy fails with a port error?", text: "Render tells your app which port to use through the PORT environment variable. In Node use process.env.PORT; in Flask or Django, gunicorn handles it." },
+          { title: "Deploy fails with a port error?", text: "Render tells your app which port to use through the PORT environment variable. In Node, listen on it like this; in Flask or Django, gunicorn handles it.", copy: [{ value: "app.listen(process.env.PORT || 3000);" }] },
         ],
       },
       {
@@ -627,7 +629,7 @@ export const RESOURCES: Resource[] = [
       {
         heading: "Use your link everywhere",
         items: [
-          { text: "Put the live link on page one of your project report, next to the title." },
+          { text: "Put the live link on page one of your project report, next to the title.", copy: [{ label: "Line for your report", value: "Live demo: https://your-link-here" }] },
           { text: "Add it to your resume and your GitHub repository's About box." },
           { text: "Keep a QR code of the link on your presentation's first slide, so the panel can open it on their phones." },
         ],

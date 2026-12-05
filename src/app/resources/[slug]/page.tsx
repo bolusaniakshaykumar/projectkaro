@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import BlogArticle from "@/components/BlogArticle/BlogArticle";
 import JsonLd from "@/components/JsonLd";
+import CopyLine from "@/components/CopyLine/CopyLine";
 import { getResource, RESOURCES } from "@/lib/resources";
 import {
   absoluteUrl,
@@ -79,10 +80,14 @@ export default async function ResourcePage(props: { params: Promise<{ slug: stri
                   <div key={i}>
                     <h3>{it.title}</h3>
                     <p>{it.text}</p>
+                    {it.copy?.map((c) => <CopyLine key={c.value} label={c.label} value={c.value} />)}
                   </div>
                 ) : (
                   <ul key={i}>
-                    <li>{it.text}</li>
+                    <li>
+                      {it.text}
+                      {it.copy?.map((c) => <CopyLine key={c.value} label={c.label} value={c.value} />)}
+                    </li>
                   </ul>
                 ),
               )}

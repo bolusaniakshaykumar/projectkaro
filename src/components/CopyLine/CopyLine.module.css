@@ -1,0 +1,47 @@
+.row {
+  margin: 0.5rem 0 0.75rem;
+}
+
+.label {
+  display: block;
+  font-size: 0.8125rem;
+  color: var(--ink-muted-strong);
+  margin-bottom: 0.25rem;
+}
+
+.box {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--paper-soft);
+  padding: 0.5rem 0.5rem 0.5rem 0.75rem;
+}
+
+.code {
+  flex: 1;
+  min-width: 0;
+  overflow-x: auto;
+  white-space: nowrap;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.875rem;
+  color: var(--ink);
+  user-select: all;
+}
+
+.button {
+  flex-shrink: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--paper);
+  color: var(--brand);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  padding: 0.375rem 0.75rem;
+  cursor: pointer;
+}
+
+.button:hover {
+  border-color: var(--brand);
+}
